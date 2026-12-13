@@ -6525,6 +6525,13 @@ SP_PRIVATE u32 sp_sys_trim_path(const c8* path, u32 len) {
     __wasi_timestamp_t ctim;
   } __wasi_filestat_t;
 
+  typedef struct __wasi_fdstat_t {
+    __wasi_filetype_t fs_filetype;
+    __wasi_fdflags_t  fs_flags;
+    __wasi_rights_t   fs_rights_base;
+    __wasi_rights_t   fs_rights_inheriting;
+  } __wasi_fdstat_t;
+
   typedef uint8_t __wasi_preopentype_t;
 
   typedef struct __wasi_prestat_dir_t {
@@ -6659,6 +6666,9 @@ SP_PRIVATE u32 sp_sys_trim_path(const c8* path, u32 len) {
 
   sp_wasi_import("fd_filestat_get")
   extern __wasi_errno_t sp_wasi_fd_filestat_get(__wasi_fd_t fd, __wasi_filestat_t* filestat);
+
+  sp_wasi_import("fd_fdstat_get")
+  extern __wasi_errno_t sp_wasi_fd_fdstat_get(__wasi_fd_t fd, __wasi_fdstat_t* fdstat);
 
   sp_wasi_import("fd_prestat_get")
   extern __wasi_errno_t sp_wasi_fd_prestat_get(__wasi_fd_t fd, __wasi_prestat_t* prestat);
@@ -9042,9 +9052,12 @@ sp_err_t sp_sys_open_dir_p(sp_sys_dir_t dir, const c8* path, u32 len, sp_sys_ope
 #elif defined(SP_WASM)
   sp_try(sp_sys_wasi_path(path, &len));
   __wasi_lookupflags_t lookup = (flags & SP_SYS_OPEN_DIR_NO_FOLLOW) ? 0 : __WASI_LOOKUPFLAGS_SYMLINK_FOLLOW;
-  __wasi_rights_t inheriting = SP_SYS_WASI_DIR_RIGHTS | sp_sys_wasi_open_rights(SP_SYS_OPEN_MODE_RW);
+  __wasi_fdstat_t parent = sp_zero;
+  sp_try(sp_sys_err_from_wasi(sp_wasi_fd_fdstat_get((__wasi_fd_t)dir.fd, &parent)));
+  __wasi_rights_t base = SP_SYS_WASI_DIR_RIGHTS & parent.fs_rights_inheriting;
+  __wasi_rights_t inheriting = (SP_SYS_WASI_DIR_RIGHTS | sp_sys_wasi_open_rights(SP_SYS_OPEN_MODE_RW)) & parent.fs_rights_inheriting;
   __wasi_fd_t opened = -1;
-  __wasi_errno_t err = sp_wasi_path_open((__wasi_fd_t)dir.fd, lookup, path, len, __WASI_OFLAGS_DIRECTORY, SP_SYS_WASI_DIR_RIGHTS, inheriting, 0, &opened);
+  __wasi_errno_t err = sp_wasi_path_open((__wasi_fd_t)dir.fd, lookup, path, len, __WASI_OFLAGS_DIRECTORY, base, inheriting, 0, &opened);
   if (err) return sp_sys_open_dir_nofollow_err(dir, path, len, flags, sp_sys_err_from_wasi(err));
 
   out->fd = (sp_sys_fd_t)opened;
