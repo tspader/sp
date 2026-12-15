@@ -255,6 +255,9 @@
 /////////////
 #if !defined(SP_PRIVATE)
   #define SP_PRIVATE static
+#endif
+
+#if !defined(SP_IMP)
   #define SP_IMP static
 #endif
 
