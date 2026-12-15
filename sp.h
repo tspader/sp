@@ -15286,7 +15286,7 @@ sp_str_t sp_env_get_c(sp_env_t* env, const c8* name) {
 }
 
 bool sp_env_contains(sp_env_t* env, sp_str_t name) {
-  return sp_str_ht_get(env->vars, name);
+  return sp_str_ht_get(env->vars, name) != SP_NULLPTR;
 }
 
 bool sp_env_contains_c(sp_env_t* env, const c8* name) {
