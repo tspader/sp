@@ -3,6 +3,14 @@
 
 #include "sp.h"
 
+#if !defined(SP_MATH_API)
+  #if defined(SP_SHARED_LIB) && defined(SP_MATH_IMPLEMENTATION)
+    #define SP_MATH_API SP_EXPORT
+  #else
+    #define SP_MATH_API SP_API
+  #endif
+#endif
+
 SP_BEGIN_EXTERN_C()
 
 // ███╗   ███╗ █████╗ ████████╗██╗  ██╗
@@ -212,67 +220,67 @@ typedef struct sp_interp_t {
   f32 time_scale;
 } sp_interp_t;
 
-SP_API f32          sp_sys_sqrtf(f32 x);
-SP_API f32          sp_sys_expf(f32 x);
-SP_API f32          sp_sys_sinf(f32 x);
-SP_API f32          sp_sys_cosf(f32 x);
-SP_API f32          sp_sys_tanf(f32 x);
-SP_API f32          sp_sys_acosf(f32 x);
-SP_API sp_color_t   sp_color_rgb_255(u8 r, u8 g, u8 b);
-SP_API sp_color_t   sp_color_rgb_to_hsv(sp_color_t color);
-SP_API sp_color_t   sp_color_hsv_to_rgb(sp_color_t color);
-SP_API f32          sp_inv_sqrtf(f32 value);
-SP_API f32          sp_lerp(f32 a, f32 t, f32 b);
-SP_API sp_vec2_t    sp_vec2(f32 x, f32 y);
-SP_API sp_vec3_t    sp_vec3(f32 x, f32 y, f32 z);
-SP_API sp_vec4_t    sp_vec4(f32 x, f32 y, f32 z, f32 w);
-SP_API sp_vec4_t    sp_vec4V(sp_vec3_t xyz, f32 w);
-SP_API sp_vec2_t    sp_vec2_add(sp_vec2_t left, sp_vec2_t right);
-SP_API sp_vec3_t    sp_vec3_add(sp_vec3_t left, sp_vec3_t right);
-SP_API sp_vec4_t    sp_vec4_add(sp_vec4_t left, sp_vec4_t right);
-SP_API sp_vec2_t    sp_vec2_sub(sp_vec2_t left, sp_vec2_t right);
-SP_API sp_vec3_t    sp_vec3_sub(sp_vec3_t left, sp_vec3_t right);
-SP_API sp_vec4_t    sp_vec4_sub(sp_vec4_t left, sp_vec4_t right);
-SP_API sp_vec2_t    sp_vec2_mul(sp_vec2_t left, sp_vec2_t right);
-SP_API sp_vec2_t    sp_vec2_scale(sp_vec2_t left, f32 right);
-SP_API sp_vec3_t    sp_vec3_mul(sp_vec3_t left, sp_vec3_t right);
-SP_API sp_vec3_t    sp_vec3_scale(sp_vec3_t left, f32 right);
-SP_API sp_vec4_t    sp_vec4_mul(sp_vec4_t left, sp_vec4_t right);
-SP_API sp_vec4_t    sp_vec4_scale(sp_vec4_t left, f32 right);
-SP_API sp_vec2_t    sp_vec2_div(sp_vec2_t left, sp_vec2_t right);
-SP_API sp_vec2_t    sp_vec2_divf(sp_vec2_t left, f32 right);
-SP_API sp_vec3_t    sp_vec3_div(sp_vec3_t left, sp_vec3_t right);
-SP_API sp_vec3_t    sp_vec3_divf(sp_vec3_t left, f32 right);
-SP_API sp_vec4_t    sp_vec4_div(sp_vec4_t left, sp_vec4_t right);
-SP_API sp_vec4_t    sp_vec4_divf(sp_vec4_t left, f32 right);
-SP_API bool         sp_vec2_eq(sp_vec2_t left, sp_vec2_t right);
-SP_API bool         sp_vec3_eq(sp_vec3_t left, sp_vec3_t right);
-SP_API bool         sp_vec4_eq(sp_vec4_t left, sp_vec4_t right);
-SP_API f32          sp_vec2_dot(sp_vec2_t left, sp_vec2_t right);
-SP_API f32          sp_vec3_dot(sp_vec3_t left, sp_vec3_t right);
-SP_API f32          sp_vec4_dot(sp_vec4_t left, sp_vec4_t right);
-SP_API sp_vec3_t    sp_vec3_cross(sp_vec3_t left, sp_vec3_t right);
-SP_API f32          sp_vec2_len_sqr(sp_vec2_t v);
-SP_API f32          sp_vec3_len_sqr(sp_vec3_t v);
-SP_API f32          sp_vec4_len_sqr(sp_vec4_t v);
-SP_API f32          sp_vec2_len(sp_vec2_t v);
-SP_API f32          sp_vec3_len(sp_vec3_t v);
-SP_API f32          sp_vec4_len(sp_vec4_t v);
-SP_API sp_vec2_t    sp_vec2_norm(sp_vec2_t v);
-SP_API sp_vec3_t    sp_vec3_norm(sp_vec3_t v);
-SP_API sp_vec4_t    sp_vec4_norm(sp_vec4_t v);
-SP_API sp_vec2_t    sp_vec2_lerp(sp_vec2_t a, f32 t, sp_vec2_t b);
-SP_API sp_vec3_t    sp_vec3_lerp(sp_vec3_t a, f32 t, sp_vec3_t b);
-SP_API sp_vec4_t    sp_vec4_lerp(sp_vec4_t a, f32 t, sp_vec4_t b);
-SP_API sp_interp_t  sp_interp_build(f32 start, f32 target, f32 time);
-SP_API bool         sp_interp_update(sp_interp_t* interp, f32 dt);
-SP_API f32          sp_interp_lerp(sp_interp_t* interp);
-SP_API f32          sp_interp_ease_in(sp_interp_t* interp);
-SP_API f32          sp_interp_ease_out(sp_interp_t* interp);
-SP_API f32          sp_interp_ease_inout(sp_interp_t* interp);
-SP_API f32          sp_interp_ease_inout_bounce(sp_interp_t* interp);
-SP_API f32          sp_interp_exponential(sp_interp_t* interp);
-SP_API f32          sp_interp_parabolic(sp_interp_t* interp);
+SP_MATH_API f32          sp_sys_sqrtf(f32 x);
+SP_MATH_API f32          sp_sys_expf(f32 x);
+SP_MATH_API f32          sp_sys_sinf(f32 x);
+SP_MATH_API f32          sp_sys_cosf(f32 x);
+SP_MATH_API f32          sp_sys_tanf(f32 x);
+SP_MATH_API f32          sp_sys_acosf(f32 x);
+SP_MATH_API sp_color_t   sp_color_rgb_255(u8 r, u8 g, u8 b);
+SP_MATH_API sp_color_t   sp_color_rgb_to_hsv(sp_color_t color);
+SP_MATH_API sp_color_t   sp_color_hsv_to_rgb(sp_color_t color);
+SP_MATH_API f32          sp_inv_sqrtf(f32 value);
+SP_MATH_API f32          sp_lerp(f32 a, f32 t, f32 b);
+SP_MATH_API sp_vec2_t    sp_vec2(f32 x, f32 y);
+SP_MATH_API sp_vec3_t    sp_vec3(f32 x, f32 y, f32 z);
+SP_MATH_API sp_vec4_t    sp_vec4(f32 x, f32 y, f32 z, f32 w);
+SP_MATH_API sp_vec4_t    sp_vec4V(sp_vec3_t xyz, f32 w);
+SP_MATH_API sp_vec2_t    sp_vec2_add(sp_vec2_t left, sp_vec2_t right);
+SP_MATH_API sp_vec3_t    sp_vec3_add(sp_vec3_t left, sp_vec3_t right);
+SP_MATH_API sp_vec4_t    sp_vec4_add(sp_vec4_t left, sp_vec4_t right);
+SP_MATH_API sp_vec2_t    sp_vec2_sub(sp_vec2_t left, sp_vec2_t right);
+SP_MATH_API sp_vec3_t    sp_vec3_sub(sp_vec3_t left, sp_vec3_t right);
+SP_MATH_API sp_vec4_t    sp_vec4_sub(sp_vec4_t left, sp_vec4_t right);
+SP_MATH_API sp_vec2_t    sp_vec2_mul(sp_vec2_t left, sp_vec2_t right);
+SP_MATH_API sp_vec2_t    sp_vec2_scale(sp_vec2_t left, f32 right);
+SP_MATH_API sp_vec3_t    sp_vec3_mul(sp_vec3_t left, sp_vec3_t right);
+SP_MATH_API sp_vec3_t    sp_vec3_scale(sp_vec3_t left, f32 right);
+SP_MATH_API sp_vec4_t    sp_vec4_mul(sp_vec4_t left, sp_vec4_t right);
+SP_MATH_API sp_vec4_t    sp_vec4_scale(sp_vec4_t left, f32 right);
+SP_MATH_API sp_vec2_t    sp_vec2_div(sp_vec2_t left, sp_vec2_t right);
+SP_MATH_API sp_vec2_t    sp_vec2_divf(sp_vec2_t left, f32 right);
+SP_MATH_API sp_vec3_t    sp_vec3_div(sp_vec3_t left, sp_vec3_t right);
+SP_MATH_API sp_vec3_t    sp_vec3_divf(sp_vec3_t left, f32 right);
+SP_MATH_API sp_vec4_t    sp_vec4_div(sp_vec4_t left, sp_vec4_t right);
+SP_MATH_API sp_vec4_t    sp_vec4_divf(sp_vec4_t left, f32 right);
+SP_MATH_API bool         sp_vec2_eq(sp_vec2_t left, sp_vec2_t right);
+SP_MATH_API bool         sp_vec3_eq(sp_vec3_t left, sp_vec3_t right);
+SP_MATH_API bool         sp_vec4_eq(sp_vec4_t left, sp_vec4_t right);
+SP_MATH_API f32          sp_vec2_dot(sp_vec2_t left, sp_vec2_t right);
+SP_MATH_API f32          sp_vec3_dot(sp_vec3_t left, sp_vec3_t right);
+SP_MATH_API f32          sp_vec4_dot(sp_vec4_t left, sp_vec4_t right);
+SP_MATH_API sp_vec3_t    sp_vec3_cross(sp_vec3_t left, sp_vec3_t right);
+SP_MATH_API f32          sp_vec2_len_sqr(sp_vec2_t v);
+SP_MATH_API f32          sp_vec3_len_sqr(sp_vec3_t v);
+SP_MATH_API f32          sp_vec4_len_sqr(sp_vec4_t v);
+SP_MATH_API f32          sp_vec2_len(sp_vec2_t v);
+SP_MATH_API f32          sp_vec3_len(sp_vec3_t v);
+SP_MATH_API f32          sp_vec4_len(sp_vec4_t v);
+SP_MATH_API sp_vec2_t    sp_vec2_norm(sp_vec2_t v);
+SP_MATH_API sp_vec3_t    sp_vec3_norm(sp_vec3_t v);
+SP_MATH_API sp_vec4_t    sp_vec4_norm(sp_vec4_t v);
+SP_MATH_API sp_vec2_t    sp_vec2_lerp(sp_vec2_t a, f32 t, sp_vec2_t b);
+SP_MATH_API sp_vec3_t    sp_vec3_lerp(sp_vec3_t a, f32 t, sp_vec3_t b);
+SP_MATH_API sp_vec4_t    sp_vec4_lerp(sp_vec4_t a, f32 t, sp_vec4_t b);
+SP_MATH_API sp_interp_t  sp_interp_build(f32 start, f32 target, f32 time);
+SP_MATH_API bool         sp_interp_update(sp_interp_t* interp, f32 dt);
+SP_MATH_API f32          sp_interp_lerp(sp_interp_t* interp);
+SP_MATH_API f32          sp_interp_ease_in(sp_interp_t* interp);
+SP_MATH_API f32          sp_interp_ease_out(sp_interp_t* interp);
+SP_MATH_API f32          sp_interp_ease_inout(sp_interp_t* interp);
+SP_MATH_API f32          sp_interp_ease_inout_bounce(sp_interp_t* interp);
+SP_MATH_API f32          sp_interp_exponential(sp_interp_t* interp);
+SP_MATH_API f32          sp_interp_parabolic(sp_interp_t* interp);
 
 SP_END_EXTERN_C()
 #endif // SP_MATH_H

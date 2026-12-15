@@ -3,6 +3,14 @@
 
 #include "sp.h"
 
+#if !defined(SP_MSVC_API)
+  #if defined(SP_SHARED_LIB) && defined(SP_MSVC_IMPLEMENTATION)
+    #define SP_MSVC_API SP_EXPORT
+  #else
+    #define SP_MSVC_API SP_API
+  #endif
+#endif
+
 #ifndef SP_MSVC_MAX_SDKS
   #define SP_MSVC_MAX_SDKS 8
 #endif
@@ -98,21 +106,21 @@ typedef struct {
   u32 num_installations;
 } sp_msvc_t;
 
-SP_API sp_str_t sp_msvc_path_str(const sp_msvc_path_t* path);
-SP_API sp_str_t sp_msvc_version_str(const sp_msvc_version_t* version);
+SP_MSVC_API sp_str_t sp_msvc_path_str(const sp_msvc_path_t* path);
+SP_MSVC_API sp_str_t sp_msvc_version_str(const sp_msvc_version_t* version);
 
-SP_API sp_str_t sp_msvc_sdk_path(sp_mem_t mem, const sp_msvc_sdk_t* sdk, sp_msvc_sdk_path_id_t id);
-SP_API sp_str_r sp_msvc_sdk_path_buf(c8* buffer, u64 len, const sp_msvc_sdk_t* sdk, sp_msvc_sdk_path_id_t id);
-SP_API sp_err_t sp_msvc_sdk_path_io(sp_io_writer_t* io, const sp_msvc_sdk_t* sdk, sp_msvc_sdk_path_id_t id);
-SP_API sp_str_t sp_msvc_vs_path(sp_mem_t mem, const sp_msvc_vs_t* vs, sp_msvc_vs_path_id_t id);
-SP_API sp_str_r sp_msvc_vs_path_buf(c8* buffer, u64 len, const sp_msvc_vs_t* vs, sp_msvc_vs_path_id_t id);
-SP_API sp_err_t sp_msvc_vs_path_io(sp_io_writer_t* io, const sp_msvc_vs_t* vs, sp_msvc_vs_path_id_t id);
+SP_MSVC_API sp_str_t sp_msvc_sdk_path(sp_mem_t mem, const sp_msvc_sdk_t* sdk, sp_msvc_sdk_path_id_t id);
+SP_MSVC_API sp_str_r sp_msvc_sdk_path_buf(c8* buffer, u64 len, const sp_msvc_sdk_t* sdk, sp_msvc_sdk_path_id_t id);
+SP_MSVC_API sp_err_t sp_msvc_sdk_path_io(sp_io_writer_t* io, const sp_msvc_sdk_t* sdk, sp_msvc_sdk_path_id_t id);
+SP_MSVC_API sp_str_t sp_msvc_vs_path(sp_mem_t mem, const sp_msvc_vs_t* vs, sp_msvc_vs_path_id_t id);
+SP_MSVC_API sp_str_r sp_msvc_vs_path_buf(c8* buffer, u64 len, const sp_msvc_vs_t* vs, sp_msvc_vs_path_id_t id);
+SP_MSVC_API sp_err_t sp_msvc_vs_path_io(sp_io_writer_t* io, const sp_msvc_vs_t* vs, sp_msvc_vs_path_id_t id);
 
-SP_API sp_msvc_sdk_paths_t sp_msvc_sdk_render(sp_mem_t mem, const sp_msvc_sdk_t* sdk);
-SP_API sp_msvc_vs_paths_t  sp_msvc_vs_render(sp_mem_t mem, const sp_msvc_vs_t* vs);
+SP_MSVC_API sp_msvc_sdk_paths_t sp_msvc_sdk_render(sp_mem_t mem, const sp_msvc_sdk_t* sdk);
+SP_MSVC_API sp_msvc_vs_paths_t  sp_msvc_vs_render(sp_mem_t mem, const sp_msvc_vs_t* vs);
 
-SP_API sp_msvc_err_t sp_msvc_find(sp_msvc_t* out);
-SP_API sp_msvc_err_t sp_msvc_find_ex(sp_msvc_arch_t target, sp_msvc_t* out);
+SP_MSVC_API sp_msvc_err_t sp_msvc_find(sp_msvc_t* out);
+SP_MSVC_API sp_msvc_err_t sp_msvc_find_ex(sp_msvc_arch_t target, sp_msvc_t* out);
 
 SP_END_EXTERN_C()
 #endif // SP_MSVC_H

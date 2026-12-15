@@ -3,6 +3,14 @@
 
 #include "sp.h"
 
+#if !defined(SP_ASSET_API)
+  #if defined(SP_SHARED_LIB) && defined(SP_ASSET_IMPLEMENTATION)
+    #define SP_ASSET_API SP_EXPORT
+  #else
+    #define SP_ASSET_API SP_API
+  #endif
+#endif
+
 SP_BEGIN_EXTERN_C()
 
 typedef enum {
@@ -75,15 +83,15 @@ struct sp_asset_registry {
   bool shutdown_requested;
 };
 
-void              sp_asset_registry_init(sp_asset_registry_t* r, sp_mem_t mem, sp_asset_registry_config_t config);
-void*             sp_asset_registry_on_alloc(void* ud, sp_mem_alloc_mode_t mode, u64 size, void* old, u64 old_size);
-void              sp_asset_registry_shutdown(sp_asset_registry_t* r);
-sp_asset_t*       sp_asset_registry_import(sp_asset_registry_t* r, sp_asset_kind_t k, sp_str_t name, void* user_data);
-sp_asset_t*       sp_asset_registry_add(sp_asset_registry_t* r, sp_asset_kind_t k, sp_str_t name, void* data);
-sp_asset_t*       sp_asset_registry_find(sp_asset_registry_t* r, sp_asset_kind_t kind, sp_str_t name);
-void              sp_asset_registry_process_completions(sp_asset_registry_t* r);
-sp_asset_importer_t* sp_asset_registry_find_importer(sp_asset_registry_t* r, sp_asset_kind_t kind);
-s32               sp_asset_registry_thread_fn(void* user_data);
+SP_ASSET_API void              sp_asset_registry_init(sp_asset_registry_t* r, sp_mem_t mem, sp_asset_registry_config_t config);
+SP_ASSET_API void*             sp_asset_registry_on_alloc(void* ud, sp_mem_alloc_mode_t mode, u64 size, void* old, u64 old_size);
+SP_ASSET_API void              sp_asset_registry_shutdown(sp_asset_registry_t* r);
+SP_ASSET_API sp_asset_t*       sp_asset_registry_import(sp_asset_registry_t* r, sp_asset_kind_t k, sp_str_t name, void* user_data);
+SP_ASSET_API sp_asset_t*       sp_asset_registry_add(sp_asset_registry_t* r, sp_asset_kind_t k, sp_str_t name, void* data);
+SP_ASSET_API sp_asset_t*       sp_asset_registry_find(sp_asset_registry_t* r, sp_asset_kind_t kind, sp_str_t name);
+SP_ASSET_API void              sp_asset_registry_process_completions(sp_asset_registry_t* r);
+SP_ASSET_API sp_asset_importer_t* sp_asset_registry_find_importer(sp_asset_registry_t* r, sp_asset_kind_t kind);
+SP_ASSET_API s32               sp_asset_registry_thread_fn(void* user_data);
 
 SP_END_EXTERN_C()
 #endif
