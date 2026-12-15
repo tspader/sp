@@ -109,6 +109,20 @@ SP_API void                sp_glob_set_add_ex(sp_glob_set_t* set, sp_glob_t* glo
 SP_API void                sp_glob_set_build(sp_glob_set_t* set);
 SP_API bool                sp_glob_set_match(sp_glob_set_t* set, sp_str_t path);
 SP_API void                sp_glob_set_matches(sp_glob_set_t* set, sp_str_t path, sp_da(u32)* out);
+
+SP_END_EXTERN_C()
+#endif // SP_GLOB_H
+
+#if defined(SP_IMPLEMENTATION) && !defined(SP_GLOB_IMPLEMENTATION)
+  #define SP_GLOB_IMPLEMENTATION
+#endif
+
+#ifndef SP_GLOB_IMPL_H
+#if defined(SP_PRIVATE_HEADER) || defined(SP_GLOB_IMPLEMENTATION)
+#define SP_GLOB_IMPL_H
+
+SP_BEGIN_EXTERN_C()
+
 SP_IMP void                sp_glob_push_literal(sp_da(sp_glob_token_t)* tokens, c8 c);
 SP_IMP void                sp_glob_push_token(sp_da(sp_glob_token_t)* tokens, sp_glob_token_type_t type);
 SP_IMP sp_glob_err_t       sp_glob_parse_star(sp_str_t pattern, u32* it, sp_da(sp_glob_token_t)* tokens);
@@ -127,11 +141,8 @@ SP_IMP void                sp_glob_set_ht_collect(sp_glob_set_index_table_t ht, 
 SP_IMP bool                sp_glob_set_suffix_match(sp_glob_set_suffix_entry_t* e, sp_str_t path);
 
 SP_END_EXTERN_C()
-#endif // SP_GLOB_H
-
-#if defined(SP_IMPLEMENTATION) && !defined(SP_GLOB_IMPLEMENTATION)
-  #define SP_GLOB_IMPLEMENTATION
 #endif
+#endif // SP_GLOB_IMPL_H
 
 #ifdef SP_GLOB_IMPLEMENTATION
 SP_BEGIN_EXTERN_C()
