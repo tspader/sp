@@ -3,6 +3,14 @@
 
 #include "sp.h"
 
+#if !defined(SP_CLI_API)
+  #if defined(SP_SHARED_LIB) && defined(SP_CLI_IMPLEMENTATION)
+    #define SP_CLI_API SP_EXPORT
+  #else
+    #define SP_CLI_API SP_API
+  #endif
+#endif
+
 #ifndef SP_CLI_MAX_OPTS
   #define SP_CLI_MAX_OPTS 16
 #endif
@@ -209,20 +217,20 @@ struct sp_cli {
   } buffers;
 };
 
-SP_API sp_str_t        sp_cli_arg_arity_to_str(sp_cli_arg_arity_t arity);
-SP_API sp_str_t        sp_cli_opt_kind_to_str(sp_cli_value_kind_t kind);
-SP_API sp_str_t        sp_cli_result_to_str(sp_cli_result_t result);
-SP_API sp_str_t        sp_cli_err_kind_to_str(sp_cli_err_kind_t kind);
-SP_API void            sp_cli_parse(sp_cli_desc_t desc, sp_cli_t* cli);
-SP_API sp_cli_result_t sp_cli_dispatch(sp_cli_t* cli);
-SP_API sp_cli_result_t sp_cli_run(sp_cli_desc_t desc);
-SP_API s32             sp_cli_main(sp_cli_desc_t desc);
-SP_API void            sp_cli_write_help(sp_tty_t* term, sp_cli_t* cli);
-SP_API void            sp_cli_err_print(sp_tty_t* term, sp_cli_err_t err);
-SP_API void            sp_cli_candidate(sp_cli_complete_t* ctx, sp_str_t name, sp_str_t summary);
-SP_API void            sp_cli_write_completions(sp_io_writer_t* io, sp_cli_desc_t desc, sp_cli_shell_t shell);
-SP_API sp_cli_result_t sp_cli_set_error(sp_cli_t* cli, sp_str_t error);
-SP_API sp_cli_result_t sp_cli_set_error_c(sp_cli_t* cli, const c8* error);
+SP_CLI_API sp_str_t        sp_cli_arg_arity_to_str(sp_cli_arg_arity_t arity);
+SP_CLI_API sp_str_t        sp_cli_opt_kind_to_str(sp_cli_value_kind_t kind);
+SP_CLI_API sp_str_t        sp_cli_result_to_str(sp_cli_result_t result);
+SP_CLI_API sp_str_t        sp_cli_err_kind_to_str(sp_cli_err_kind_t kind);
+SP_CLI_API void            sp_cli_parse(sp_cli_desc_t desc, sp_cli_t* cli);
+SP_CLI_API sp_cli_result_t sp_cli_dispatch(sp_cli_t* cli);
+SP_CLI_API sp_cli_result_t sp_cli_run(sp_cli_desc_t desc);
+SP_CLI_API s32             sp_cli_main(sp_cli_desc_t desc);
+SP_CLI_API void            sp_cli_write_help(sp_tty_t* term, sp_cli_t* cli);
+SP_CLI_API void            sp_cli_err_print(sp_tty_t* term, sp_cli_err_t err);
+SP_CLI_API void            sp_cli_candidate(sp_cli_complete_t* ctx, sp_str_t name, sp_str_t summary);
+SP_CLI_API void            sp_cli_write_completions(sp_io_writer_t* io, sp_cli_desc_t desc, sp_cli_shell_t shell);
+SP_CLI_API sp_cli_result_t sp_cli_set_error(sp_cli_t* cli, sp_str_t error);
+SP_CLI_API sp_cli_result_t sp_cli_set_error_c(sp_cli_t* cli, const c8* error);
 
 SP_END_EXTERN_C()
 #endif // SP_CLI_H

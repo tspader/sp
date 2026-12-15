@@ -331,6 +331,14 @@
 
 #include "sp.h"
 
+#if !defined(SP_PROMPT_API)
+  #if defined(SP_SHARED_LIB) && defined(SP_PROMPT_IMPLEMENTATION)
+    #define SP_PROMPT_API SP_EXPORT
+  #else
+    #define SP_PROMPT_API SP_API
+  #endif
+#endif
+
 SP_BEGIN_EXTERN_C()
 
 #define SP_PROMPT_OK 0
@@ -709,74 +717,74 @@ typedef struct {
 // API //
 /////////
 // @lifecycle
-sp_prompt_ctx_t* sp_prompt_begin(sp_mem_t mem);
-sp_prompt_ctx_t* sp_prompt_begin_ex(sp_mem_t mem, sp_prompt_config_t config);
-void             sp_prompt_end(sp_prompt_ctx_t* ctx);
+SP_PROMPT_API sp_prompt_ctx_t* sp_prompt_begin(sp_mem_t mem);
+SP_PROMPT_API sp_prompt_ctx_t* sp_prompt_begin_ex(sp_mem_t mem, sp_prompt_config_t config);
+SP_PROMPT_API void             sp_prompt_end(sp_prompt_ctx_t* ctx);
 
 // @widgets
-void             sp_prompt_intro(sp_prompt_ctx_t* ctx, const c8* text);
-void             sp_prompt_outro(sp_prompt_ctx_t* ctx, const c8* text);
-void             sp_prompt_cancel(sp_prompt_ctx_t* ctx, const c8* text);
-void             sp_prompt_info(sp_prompt_ctx_t* ctx, const c8* text);
-void             sp_prompt_warn(sp_prompt_ctx_t* ctx, const c8* text);
-void             sp_prompt_error(sp_prompt_ctx_t* ctx, const c8* text);
-void             sp_prompt_success(sp_prompt_ctx_t* ctx, const c8* text);
-const c8*        sp_prompt_text(sp_prompt_ctx_t* ctx, const c8* prompt, const c8* prefill);
-const c8*        sp_prompt_password(sp_prompt_ctx_t* ctx, const c8* prompt, const c8* prefill);
-bool             sp_prompt_confirm(sp_prompt_ctx_t* ctx, const c8* prompt, bool initial);
-bool             sp_prompt_select(sp_prompt_ctx_t* ctx, sp_prompt_select_t prompt);
-void             sp_prompt_multiselect(sp_prompt_ctx_t* ctx, sp_prompt_multiselect_t prompt);
-void             sp_prompt_spinner(sp_prompt_ctx_t* ctx, sp_prompt_spinner_t config);
-void             sp_prompt_progress(sp_prompt_ctx_t* ctx, sp_prompt_progress_t config);
-void             sp_prompt_knight_rider(sp_prompt_ctx_t* ctx, sp_prompt_knight_rider_t config);
-void             sp_prompt_note(sp_prompt_ctx_t* ctx, const c8* text, const c8* title);
-sp_prompt_note_t sp_prompt_note_new(sp_mem_t mem, const c8* title);
-void             sp_prompt_note_line(sp_prompt_note_t* note, const c8* text);
-void             sp_prompt_note_line_fmt(sp_prompt_note_t* note, const c8* fmt, ...);
-void             sp_prompt_note_ex(sp_prompt_ctx_t* ctx, sp_prompt_note_t note);
-bool             sp_prompt_submitted(sp_prompt_ctx_t* ctx);
-bool             sp_prompt_cancelled(sp_prompt_ctx_t* ctx);
+SP_PROMPT_API void             sp_prompt_intro(sp_prompt_ctx_t* ctx, const c8* text);
+SP_PROMPT_API void             sp_prompt_outro(sp_prompt_ctx_t* ctx, const c8* text);
+SP_PROMPT_API void             sp_prompt_cancel(sp_prompt_ctx_t* ctx, const c8* text);
+SP_PROMPT_API void             sp_prompt_info(sp_prompt_ctx_t* ctx, const c8* text);
+SP_PROMPT_API void             sp_prompt_warn(sp_prompt_ctx_t* ctx, const c8* text);
+SP_PROMPT_API void             sp_prompt_error(sp_prompt_ctx_t* ctx, const c8* text);
+SP_PROMPT_API void             sp_prompt_success(sp_prompt_ctx_t* ctx, const c8* text);
+SP_PROMPT_API const c8*        sp_prompt_text(sp_prompt_ctx_t* ctx, const c8* prompt, const c8* prefill);
+SP_PROMPT_API const c8*        sp_prompt_password(sp_prompt_ctx_t* ctx, const c8* prompt, const c8* prefill);
+SP_PROMPT_API bool             sp_prompt_confirm(sp_prompt_ctx_t* ctx, const c8* prompt, bool initial);
+SP_PROMPT_API bool             sp_prompt_select(sp_prompt_ctx_t* ctx, sp_prompt_select_t prompt);
+SP_PROMPT_API void             sp_prompt_multiselect(sp_prompt_ctx_t* ctx, sp_prompt_multiselect_t prompt);
+SP_PROMPT_API void             sp_prompt_spinner(sp_prompt_ctx_t* ctx, sp_prompt_spinner_t config);
+SP_PROMPT_API void             sp_prompt_progress(sp_prompt_ctx_t* ctx, sp_prompt_progress_t config);
+SP_PROMPT_API void             sp_prompt_knight_rider(sp_prompt_ctx_t* ctx, sp_prompt_knight_rider_t config);
+SP_PROMPT_API void             sp_prompt_note(sp_prompt_ctx_t* ctx, const c8* text, const c8* title);
+SP_PROMPT_API sp_prompt_note_t sp_prompt_note_new(sp_mem_t mem, const c8* title);
+SP_PROMPT_API void             sp_prompt_note_line(sp_prompt_note_t* note, const c8* text);
+SP_PROMPT_API void             sp_prompt_note_line_fmt(sp_prompt_note_t* note, const c8* fmt, ...);
+SP_PROMPT_API void             sp_prompt_note_ex(sp_prompt_ctx_t* ctx, sp_prompt_note_t note);
+SP_PROMPT_API bool             sp_prompt_submitted(sp_prompt_ctx_t* ctx);
+SP_PROMPT_API bool             sp_prompt_cancelled(sp_prompt_ctx_t* ctx);
 
 // @signals
-void             sp_prompt_complete(sp_prompt_ctx_t* ctx);
-void             sp_prompt_abort(sp_prompt_ctx_t* ctx);
-void             sp_prompt_use_wake(sp_prompt_ctx_t* ctx, sp_sys_event_t event);
-bool             sp_prompt_is_aborted(sp_prompt_ctx_t* ctx);
-void             sp_prompt_send_progress_f32(sp_prompt_ctx_t* ctx, f32 value);
-void             sp_prompt_send_progress_f64(sp_prompt_ctx_t* ctx, f64 value);
-void             sp_prompt_send_progress_u32(sp_prompt_ctx_t* ctx, u32 value);
-void             sp_prompt_send_progress_u64(sp_prompt_ctx_t* ctx, u64 value);
-void             sp_prompt_send_progress_s32(sp_prompt_ctx_t* ctx, s32 value);
-void             sp_prompt_send_progress_s64(sp_prompt_ctx_t* ctx, s64 value);
-void             sp_prompt_send_progress_ptr(sp_prompt_ctx_t* ctx, void* value);
-void             sp_prompt_send_progress_bool(sp_prompt_ctx_t* ctx, bool value);
-void             sp_prompt_send_status(sp_prompt_ctx_t* ctx, const c8* text);
-void             sp_prompt_send_status_str(sp_prompt_ctx_t* ctx, sp_str_t text);
-void             sp_prompt_log(sp_prompt_ctx_t* ctx, const c8* text);
-void             sp_prompt_log_str(sp_prompt_ctx_t* ctx, sp_str_t text);
+SP_PROMPT_API void             sp_prompt_complete(sp_prompt_ctx_t* ctx);
+SP_PROMPT_API void             sp_prompt_abort(sp_prompt_ctx_t* ctx);
+SP_PROMPT_API void             sp_prompt_use_wake(sp_prompt_ctx_t* ctx, sp_sys_event_t event);
+SP_PROMPT_API bool             sp_prompt_is_aborted(sp_prompt_ctx_t* ctx);
+SP_PROMPT_API void             sp_prompt_send_progress_f32(sp_prompt_ctx_t* ctx, f32 value);
+SP_PROMPT_API void             sp_prompt_send_progress_f64(sp_prompt_ctx_t* ctx, f64 value);
+SP_PROMPT_API void             sp_prompt_send_progress_u32(sp_prompt_ctx_t* ctx, u32 value);
+SP_PROMPT_API void             sp_prompt_send_progress_u64(sp_prompt_ctx_t* ctx, u64 value);
+SP_PROMPT_API void             sp_prompt_send_progress_s32(sp_prompt_ctx_t* ctx, s32 value);
+SP_PROMPT_API void             sp_prompt_send_progress_s64(sp_prompt_ctx_t* ctx, s64 value);
+SP_PROMPT_API void             sp_prompt_send_progress_ptr(sp_prompt_ctx_t* ctx, void* value);
+SP_PROMPT_API void             sp_prompt_send_progress_bool(sp_prompt_ctx_t* ctx, bool value);
+SP_PROMPT_API void             sp_prompt_send_status(sp_prompt_ctx_t* ctx, const c8* text);
+SP_PROMPT_API void             sp_prompt_send_status_str(sp_prompt_ctx_t* ctx, sp_str_t text);
+SP_PROMPT_API void             sp_prompt_log(sp_prompt_ctx_t* ctx, const c8* text);
+SP_PROMPT_API void             sp_prompt_log_str(sp_prompt_ctx_t* ctx, sp_str_t text);
 
 // @values
-const c8*        sp_prompt_get_str(sp_prompt_ctx_t* ctx);
-bool             sp_prompt_get_bool(sp_prompt_ctx_t* ctx);
-void*            sp_prompt_get_user_data(sp_prompt_ctx_t* ctx);
-void             sp_prompt_set_str(sp_prompt_ctx_t* ctx, sp_str_t value);
-void             sp_prompt_set_bool(sp_prompt_ctx_t* ctx, bool value);
-const c8*        sp_prompt_join_selection(sp_prompt_ctx_t* ctx, sp_prompt_select_option_t* options, u32 num_options);
-void             sp_prompt_set_state(sp_prompt_ctx_t* ctx, sp_prompt_state_t state);
+SP_PROMPT_API const c8*        sp_prompt_get_str(sp_prompt_ctx_t* ctx);
+SP_PROMPT_API bool             sp_prompt_get_bool(sp_prompt_ctx_t* ctx);
+SP_PROMPT_API void*            sp_prompt_get_user_data(sp_prompt_ctx_t* ctx);
+SP_PROMPT_API void             sp_prompt_set_str(sp_prompt_ctx_t* ctx, sp_str_t value);
+SP_PROMPT_API void             sp_prompt_set_bool(sp_prompt_ctx_t* ctx, bool value);
+SP_PROMPT_API const c8*        sp_prompt_join_selection(sp_prompt_ctx_t* ctx, sp_prompt_select_option_t* options, u32 num_options);
+SP_PROMPT_API void             sp_prompt_set_state(sp_prompt_ctx_t* ctx, sp_prompt_state_t state);
 
 
 // @custom
-void             sp_prompt_line(sp_prompt_ctx_t* ctx, sp_str_t text);
-void             sp_prompt_line_fmt(sp_prompt_ctx_t* ctx, const c8* fmt, ...);
-void             sp_prompt_render_line(sp_prompt_ctx_t* ctx, sp_str_t text, sp_prompt_style_t style);
-u32              sp_prompt_text_width(sp_str_t text);
-sp_str_t         sp_prompt_repeat(sp_prompt_ctx_t* ctx, u32 codepoint, u32 count);
+SP_PROMPT_API void             sp_prompt_line(sp_prompt_ctx_t* ctx, sp_str_t text);
+SP_PROMPT_API void             sp_prompt_line_fmt(sp_prompt_ctx_t* ctx, const c8* fmt, ...);
+SP_PROMPT_API void             sp_prompt_render_line(sp_prompt_ctx_t* ctx, sp_str_t text, sp_prompt_style_t style);
+SP_PROMPT_API u32              sp_prompt_text_width(sp_str_t text);
+SP_PROMPT_API sp_str_t         sp_prompt_repeat(sp_prompt_ctx_t* ctx, u32 codepoint, u32 count);
 
 // @advanced
-void             sp_prompt_ctx_init(sp_prompt_ctx_t* ctx, sp_mem_t mem, u32 cols, u32 rows);
-void             sp_prompt_prime_events(sp_prompt_ctx_t* ctx, sp_prompt_event_t events[SP_PROMPT_PRIMED_EVENT_CAP]);
-bool             sp_prompt_run(sp_prompt_ctx_t* ctx, sp_prompt_widget_t widget);
-sp_app_config_t  sp_prompt_app(sp_prompt_ctx_t* ctx, sp_prompt_widget_t widget);
+SP_PROMPT_API void             sp_prompt_ctx_init(sp_prompt_ctx_t* ctx, sp_mem_t mem, u32 cols, u32 rows);
+SP_PROMPT_API void             sp_prompt_prime_events(sp_prompt_ctx_t* ctx, sp_prompt_event_t events[SP_PROMPT_PRIMED_EVENT_CAP]);
+SP_PROMPT_API bool             sp_prompt_run(sp_prompt_ctx_t* ctx, sp_prompt_widget_t widget);
+SP_PROMPT_API sp_app_config_t  sp_prompt_app(sp_prompt_ctx_t* ctx, sp_prompt_widget_t widget);
 
 SP_END_EXTERN_C()
 #endif

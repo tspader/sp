@@ -3,6 +3,14 @@
 
 #include "sp.h"
 
+#if !defined(SP_GLOB_API)
+  #if defined(SP_SHARED_LIB) && defined(SP_GLOB_IMPLEMENTATION)
+    #define SP_GLOB_API SP_EXPORT
+  #else
+    #define SP_GLOB_API SP_API
+  #endif
+#endif
+
 SP_BEGIN_EXTERN_C()
 
 typedef enum {
@@ -97,18 +105,18 @@ typedef struct sp_glob_set_t {
   sp_da(sp_glob_set_fallback_entry_t) fallbacks;
 } sp_glob_set_t;
 
-SP_API sp_glob_t*          sp_glob_new(sp_mem_t mem, const c8* pattern);
-SP_API sp_glob_t*          sp_glob_new_str(sp_mem_t mem, sp_str_t pattern);
-SP_API void                sp_glob_free(sp_glob_t* g);
-SP_API bool                sp_glob_match(sp_glob_t* g, sp_str_t path);
-SP_API sp_glob_set_t*      sp_glob_set_new(sp_mem_t mem);
-SP_API void                sp_glob_set_free(sp_glob_set_t* set);
-SP_API void                sp_glob_set_add(sp_glob_set_t* set, const c8* pattern);
-SP_API void                sp_glob_set_add_str(sp_glob_set_t* set, sp_str_t pattern);
-SP_API void                sp_glob_set_add_ex(sp_glob_set_t* set, sp_glob_t* glob);
-SP_API void                sp_glob_set_build(sp_glob_set_t* set);
-SP_API bool                sp_glob_set_match(sp_glob_set_t* set, sp_str_t path);
-SP_API void                sp_glob_set_matches(sp_glob_set_t* set, sp_str_t path, sp_da(u32)* out);
+SP_GLOB_API sp_glob_t*          sp_glob_new(sp_mem_t mem, const c8* pattern);
+SP_GLOB_API sp_glob_t*          sp_glob_new_str(sp_mem_t mem, sp_str_t pattern);
+SP_GLOB_API void                sp_glob_free(sp_glob_t* g);
+SP_GLOB_API bool                sp_glob_match(sp_glob_t* g, sp_str_t path);
+SP_GLOB_API sp_glob_set_t*      sp_glob_set_new(sp_mem_t mem);
+SP_GLOB_API void                sp_glob_set_free(sp_glob_set_t* set);
+SP_GLOB_API void                sp_glob_set_add(sp_glob_set_t* set, const c8* pattern);
+SP_GLOB_API void                sp_glob_set_add_str(sp_glob_set_t* set, sp_str_t pattern);
+SP_GLOB_API void                sp_glob_set_add_ex(sp_glob_set_t* set, sp_glob_t* glob);
+SP_GLOB_API void                sp_glob_set_build(sp_glob_set_t* set);
+SP_GLOB_API bool                sp_glob_set_match(sp_glob_set_t* set, sp_str_t path);
+SP_GLOB_API void                sp_glob_set_matches(sp_glob_set_t* set, sp_str_t path, sp_da(u32)* out);
 
 SP_END_EXTERN_C()
 #endif // SP_GLOB_H

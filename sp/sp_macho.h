@@ -36,14 +36,14 @@ typedef struct {
   sp_da(sp_macho_symbol_t) symbols;
 } sp_macho_t;
 
-sp_macho_t* sp_macho_new(sp_mem_t mem);
-void sp_macho_free(sp_macho_t* m);
-u32 sp_macho_add_section(sp_macho_t* m, sp_str_t name, u64 align);
-sp_macho_section_t* sp_macho_get_section(sp_macho_t* m, u32 index);
-u8* sp_macho_section_push(sp_macho_t* m, u32 sect, const void* data, u64 size);
-u32 sp_macho_add_symbol(sp_macho_t* m, sp_str_t name, u32 sect, u64 offset, sp_macho_sym_bind_t bind);
-sp_err_t sp_macho_write(sp_macho_t* m, sp_io_writer_t* out);
-sp_err_t sp_macho_write_to_file(sp_macho_t* m, sp_str_t path);
+SP_API sp_macho_t* sp_macho_new(sp_mem_t mem);
+SP_API void sp_macho_free(sp_macho_t* m);
+SP_API u32 sp_macho_add_section(sp_macho_t* m, sp_str_t name, u64 align);
+SP_API sp_macho_section_t* sp_macho_get_section(sp_macho_t* m, u32 index);
+SP_API u8* sp_macho_section_push(sp_macho_t* m, u32 sect, const void* data, u64 size);
+SP_API u32 sp_macho_add_symbol(sp_macho_t* m, sp_str_t name, u32 sect, u64 offset, sp_macho_sym_bind_t bind);
+SP_API sp_err_t sp_macho_write(sp_macho_t* m, sp_io_writer_t* out);
+SP_API sp_err_t sp_macho_write_to_file(sp_macho_t* m, sp_str_t path);
 
 SP_END_EXTERN_C()
 #endif

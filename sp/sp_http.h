@@ -3,6 +3,14 @@
 
 #include "sp.h"
 
+#if !defined(SP_HTTP_API)
+  #if defined(SP_SHARED_LIB) && defined(SP_HTTP_IMPLEMENTATION)
+    #define SP_HTTP_API SP_EXPORT
+  #else
+    #define SP_HTTP_API SP_API
+  #endif
+#endif
+
 #if defined(SP_WIN32) || defined(SP_POSIX)
   #define SP_HTTP_SOCKETS
 #endif
@@ -188,11 +196,11 @@ struct sp_tls_mbedtls {
   sp_tls_mbedtls_writer_t  writer;
 };
 
-SP_API sp_http_error_t  sp_tls_trust_init(sp_tls_trust_t* trust, sp_mem_t mem);
-SP_API void             sp_tls_trust_free(sp_tls_trust_t* trust);
-SP_API sp_http_error_t  sp_tls_trust_load(sp_tls_trust_t* trust);
-SP_API sp_http_error_t  sp_tls_load_pem(mbedtls_x509_crt* chain, sp_str_t path, u32* loaded, u32* skipped);
-SP_API void             sp_tls_mbedtls_init(sp_tls_mbedtls_t* tls, const sp_tls_trust_t* trust);
+SP_HTTP_API sp_http_error_t  sp_tls_trust_init(sp_tls_trust_t* trust, sp_mem_t mem);
+SP_HTTP_API void             sp_tls_trust_free(sp_tls_trust_t* trust);
+SP_HTTP_API sp_http_error_t  sp_tls_trust_load(sp_tls_trust_t* trust);
+SP_HTTP_API sp_http_error_t  sp_tls_load_pem(mbedtls_x509_crt* chain, sp_str_t path, u32* loaded, u32* skipped);
+SP_HTTP_API void             sp_tls_mbedtls_init(sp_tls_mbedtls_t* tls, const sp_tls_trust_t* trust);
 #endif
 
 typedef struct {
@@ -219,27 +227,27 @@ typedef struct {
   sp_str_t headers;
 } sp_http_response_t;
 
-SP_API bool                 sp_http_url_parse(sp_str_t url, sp_http_url_t* out);
-SP_API sp_str_t             sp_http_method_name(sp_http_method_t method);
-SP_API bool                 sp_http_method_parse(sp_str_t name, sp_http_method_t* out);
-SP_API sp_str_t             sp_http_status_reason(s32 status);
-SP_API sp_http_headers_it_t sp_http_headers_it(sp_str_t headers);
-SP_API bool                 sp_http_headers_it_next(sp_http_headers_it_t* it, sp_http_header_t* out);
-SP_API sp_str_t             sp_http_headers_find(sp_str_t headers, sp_str_t name);
-SP_API bool                 sp_http_headers_has(sp_str_t headers, sp_str_t name);
-SP_API sp_http_error_t      sp_http_headers_check(const sp_http_header_t* headers, u32 count);
-SP_API sp_http_error_t      sp_http_request_head_parse(sp_str_t head, sp_http_request_head_t* out);
-SP_API sp_http_error_t      sp_http_response_head_parse(sp_str_t head, sp_http_response_head_t* out);
-SP_API sp_http_error_t      sp_http_body_parse(sp_str_t headers, sp_http_body_t* out);
-SP_API sp_http_error_t      sp_http_response_body_parse(s32 status, bool head_request, sp_str_t headers, sp_http_body_t* out);
-SP_API sp_http_error_t      sp_http_head_read(sp_io_reader_t* reader, sp_str_t* head);
-SP_API void                 sp_http_body_reader_init(sp_http_body_reader_t* r, sp_io_reader_t* inner, sp_http_body_t body);
-SP_API sp_http_error_t      sp_http_body_read(sp_io_reader_t* reader, sp_http_body_t body, sp_io_writer_t* sink, u64* len);
-SP_API sp_http_error_t      sp_http_request_head_write(sp_io_writer_t* writer, sp_str_t method, sp_str_t target, const sp_http_header_t* headers, u32 count);
-SP_API sp_http_error_t      sp_http_response_head_write(sp_io_writer_t* writer, s32 status, const sp_http_header_t* headers, u32 count);
-SP_API sp_http_error_t      sp_http_response_write(sp_io_writer_t* writer, s32 status, const sp_http_header_t* headers, u32 count, sp_str_t body);
-SP_API sp_http_resolver_t   sp_http_resolver_default(void);
-SP_API sp_http_error_t      sp_http_fetch(sp_mem_t mem, sp_http_request_t request, sp_http_response_t* response);
+SP_HTTP_API bool                 sp_http_url_parse(sp_str_t url, sp_http_url_t* out);
+SP_HTTP_API sp_str_t             sp_http_method_name(sp_http_method_t method);
+SP_HTTP_API bool                 sp_http_method_parse(sp_str_t name, sp_http_method_t* out);
+SP_HTTP_API sp_str_t             sp_http_status_reason(s32 status);
+SP_HTTP_API sp_http_headers_it_t sp_http_headers_it(sp_str_t headers);
+SP_HTTP_API bool                 sp_http_headers_it_next(sp_http_headers_it_t* it, sp_http_header_t* out);
+SP_HTTP_API sp_str_t             sp_http_headers_find(sp_str_t headers, sp_str_t name);
+SP_HTTP_API bool                 sp_http_headers_has(sp_str_t headers, sp_str_t name);
+SP_HTTP_API sp_http_error_t      sp_http_headers_check(const sp_http_header_t* headers, u32 count);
+SP_HTTP_API sp_http_error_t      sp_http_request_head_parse(sp_str_t head, sp_http_request_head_t* out);
+SP_HTTP_API sp_http_error_t      sp_http_response_head_parse(sp_str_t head, sp_http_response_head_t* out);
+SP_HTTP_API sp_http_error_t      sp_http_body_parse(sp_str_t headers, sp_http_body_t* out);
+SP_HTTP_API sp_http_error_t      sp_http_response_body_parse(s32 status, bool head_request, sp_str_t headers, sp_http_body_t* out);
+SP_HTTP_API sp_http_error_t      sp_http_head_read(sp_io_reader_t* reader, sp_str_t* head);
+SP_HTTP_API void                 sp_http_body_reader_init(sp_http_body_reader_t* r, sp_io_reader_t* inner, sp_http_body_t body);
+SP_HTTP_API sp_http_error_t      sp_http_body_read(sp_io_reader_t* reader, sp_http_body_t body, sp_io_writer_t* sink, u64* len);
+SP_HTTP_API sp_http_error_t      sp_http_request_head_write(sp_io_writer_t* writer, sp_str_t method, sp_str_t target, const sp_http_header_t* headers, u32 count);
+SP_HTTP_API sp_http_error_t      sp_http_response_head_write(sp_io_writer_t* writer, s32 status, const sp_http_header_t* headers, u32 count);
+SP_HTTP_API sp_http_error_t      sp_http_response_write(sp_io_writer_t* writer, s32 status, const sp_http_header_t* headers, u32 count, sp_str_t body);
+SP_HTTP_API sp_http_resolver_t   sp_http_resolver_default(void);
+SP_HTTP_API sp_http_error_t      sp_http_fetch(sp_mem_t mem, sp_http_request_t request, sp_http_response_t* response);
 
 SP_END_EXTERN_C()
 #endif

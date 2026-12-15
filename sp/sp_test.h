@@ -4,6 +4,14 @@
 #include "sp.h"
 #include "sp_glob.h"
 
+#if !defined(SP_TEST_API)
+  #if defined(SP_SHARED_LIB) && defined(SP_TEST_IMPLEMENTATION)
+    #define SP_TEST_API SP_EXPORT
+  #else
+    #define SP_TEST_API SP_API
+  #endif
+#endif
+
 #ifndef SP_TEST_RUNS_RETAINED
   #define SP_TEST_RUNS_RETAINED 3
 #endif
@@ -320,11 +328,11 @@ typedef struct {
   #define sp_test_sweep(SUITE, NAME, TYPE, ...)            __sp_test_unsupported(); static sp_err_t __sp_test_fn(SUITE, NAME)(sp_test_t* t, TYPE* it)
 #endif
 
-SP_API s32 sp_test_main(s32 argc, const c8** argv, const sp_test_entry_t* entries);
+SP_TEST_API s32 sp_test_main(s32 argc, const c8** argv, const sp_test_entry_t* entries);
 
-SP_API bool sp_test_filtered(sp_glob_t* filter, const c8* name);
+SP_TEST_API bool sp_test_filtered(sp_glob_t* filter, const c8* name);
 
-SP_API void sp_test_expand(sp_mem_t mem, const sp_test_decl_t* decl, sp_da(sp_test_instance_t)* out);
+SP_TEST_API void sp_test_expand(sp_mem_t mem, const sp_test_decl_t* decl, sp_da(sp_test_instance_t)* out);
 
 
 typedef struct {
@@ -389,34 +397,34 @@ typedef struct {
 #define sp_test_skip_without_posix_unlink() if (!sp_test_posix_unlink_supported(t)) return sp_test_skip(t, "an unlinked name stays taken while the file is open");
 #define sp_test_skip_without_fine_timestamps() if (!sp_test_fine_timestamps_supported(t)) return sp_test_skip(t, "timestamps lose their nanoseconds");
 
-SP_API sp_err_t    sp_test_skip(sp_test_t* t, const c8* fmt, ...);
-SP_API void        sp_test_fail(sp_test_t* t, const c8* fmt, ...);
-SP_API sp_str_t    sp_test_get_name(sp_test_t* t);
+SP_TEST_API sp_err_t    sp_test_skip(sp_test_t* t, const c8* fmt, ...);
+SP_TEST_API void        sp_test_fail(sp_test_t* t, const c8* fmt, ...);
+SP_TEST_API sp_str_t    sp_test_get_name(sp_test_t* t);
 
-SP_API void        sp_test_kv(sp_test_t* t, const c8* key, sp_str_t value);
-SP_API void        sp_test_kv_c(sp_test_t* t, const c8* key, const c8* value);
-SP_API void        sp_test_kv_clear(sp_test_t* t, const c8* key);
-SP_API void        sp_test_kv_clear_all(sp_test_t* t);
+SP_TEST_API void        sp_test_kv(sp_test_t* t, const c8* key, sp_str_t value);
+SP_TEST_API void        sp_test_kv_c(sp_test_t* t, const c8* key, const c8* value);
+SP_TEST_API void        sp_test_kv_clear(sp_test_t* t, const c8* key);
+SP_TEST_API void        sp_test_kv_clear_all(sp_test_t* t);
 
-SP_API void        sp_test_set_state(sp_test_t* t, void* state);
-SP_API void*       sp_test_state(sp_test_t* t);
+SP_TEST_API void        sp_test_set_state(sp_test_t* t, void* state);
+SP_TEST_API void*       sp_test_state(sp_test_t* t);
 
-SP_API void        sp_test_log(sp_test_t* t, const c8* fmt, ...);
-SP_API void        sp_test_note(sp_test_t* t, const c8* fmt, ...);
+SP_TEST_API void        sp_test_log(sp_test_t* t, const c8* fmt, ...);
+SP_TEST_API void        sp_test_note(sp_test_t* t, const c8* fmt, ...);
 
-SP_API sp_mem_t    sp_test_mem(sp_test_t* t);
-SP_API sp_mem_t    sp_test_arena(sp_test_t* t);
-SP_API sp_path_t   sp_test_dir(sp_test_t* t);
-SP_API const void* sp_test_user(sp_test_t* t);
+SP_TEST_API sp_mem_t    sp_test_mem(sp_test_t* t);
+SP_TEST_API sp_mem_t    sp_test_arena(sp_test_t* t);
+SP_TEST_API sp_path_t   sp_test_dir(sp_test_t* t);
+SP_TEST_API const void* sp_test_user(sp_test_t* t);
 
-SP_API void        sp_test_record(sp_test_t* t, sp_test_failure_t failure);
-SP_API sp_str_t    sp_test_format(sp_test_t* t, const c8* fmt, ...);
-SP_API sp_str_t    sp_test_err_str(sp_test_t* t, sp_err_t err);
+SP_TEST_API void        sp_test_record(sp_test_t* t, sp_test_failure_t failure);
+SP_TEST_API sp_str_t    sp_test_format(sp_test_t* t, const c8* fmt, ...);
+SP_TEST_API sp_str_t    sp_test_err_str(sp_test_t* t, sp_err_t err);
 
-SP_API bool        sp_test_mem_eq(sp_test_t* t, const void* lhs, const void* rhs, u64 len, const c8* sl, const c8* sr, sp_str_t file, u32 line);
-SP_API bool        sp_test_strs_eq(sp_test_t* t, const sp_str_t* actual, u64 count, const c8* const* expect, const c8* sa, const c8* se, sp_str_t file, u32 line);
+SP_TEST_API bool        sp_test_mem_eq(sp_test_t* t, const void* lhs, const void* rhs, u64 len, const c8* sl, const c8* sr, sp_str_t file, u32 line);
+SP_TEST_API bool        sp_test_strs_eq(sp_test_t* t, const sp_str_t* actual, u64 count, const c8* const* expect, const c8* sa, const c8* se, sp_str_t file, u32 line);
 
-SP_API void            sp_test_golden(sp_test_t* t, sp_str_t path, sp_str_t actual, sp_str_t file, u32 line);
+SP_TEST_API void            sp_test_golden(sp_test_t* t, sp_str_t path, sp_str_t actual, sp_str_t file, u32 line);
 
 typedef struct {
   sp_atomic_s32_t state;
@@ -424,13 +432,13 @@ typedef struct {
 } sp_test_once_t;
 
 SP_TYPEDEF_FN(sp_err_t, sp_test_once_fn_t, void* user);
-SP_API sp_err_t    sp_test_once(sp_test_once_t* once, sp_test_once_fn_t fn, void* user);
+SP_TEST_API sp_err_t    sp_test_once(sp_test_once_t* once, sp_test_once_fn_t fn, void* user);
 
-SP_API bool        sp_test_symlinks_supported(sp_test_t* t);
-SP_API bool        sp_test_hard_links_supported(sp_test_t* t);
-SP_API bool        sp_test_no_replace_rename_supported(sp_test_t* t);
-SP_API bool        sp_test_posix_unlink_supported(sp_test_t* t);
-SP_API bool        sp_test_fine_timestamps_supported(sp_test_t* t);
+SP_TEST_API bool        sp_test_symlinks_supported(sp_test_t* t);
+SP_TEST_API bool        sp_test_hard_links_supported(sp_test_t* t);
+SP_TEST_API bool        sp_test_no_replace_rename_supported(sp_test_t* t);
+SP_TEST_API bool        sp_test_posix_unlink_supported(sp_test_t* t);
+SP_TEST_API bool        sp_test_fine_timestamps_supported(sp_test_t* t);
 
 
 typedef enum {
@@ -455,30 +463,30 @@ typedef struct {
   u32 next_id;
 } sp_test_tracking_t;
 
-SP_API void        sp_test_tracking_init(sp_test_tracking_t* k, sp_mem_t meta, sp_mem_t backing);
-SP_API sp_mem_t    sp_test_tracking_as_allocator(sp_test_tracking_t* k);
-SP_API void        sp_test_tracking_deinit(sp_test_tracking_t* k);
+SP_TEST_API void        sp_test_tracking_init(sp_test_tracking_t* k, sp_mem_t meta, sp_mem_t backing);
+SP_TEST_API sp_mem_t    sp_test_tracking_as_allocator(sp_test_tracking_t* k);
+SP_TEST_API void        sp_test_tracking_deinit(sp_test_tracking_t* k);
 
 
 /////////////////////
 // VALUE FORMATTING //
 /////////////////////
-SP_API sp_str_t sp_test_value_bool(sp_test_t* t, bool value);
-SP_API sp_str_t sp_test_value_c8(sp_test_t* t, c8 value);
-SP_API sp_str_t sp_test_value_s8(sp_test_t* t, s8 value);
-SP_API sp_str_t sp_test_value_u8(sp_test_t* t, u8 value);
-SP_API sp_str_t sp_test_value_s16(sp_test_t* t, s16 value);
-SP_API sp_str_t sp_test_value_u16(sp_test_t* t, u16 value);
-SP_API sp_str_t sp_test_value_s32(sp_test_t* t, s32 value);
-SP_API sp_str_t sp_test_value_u32(sp_test_t* t, u32 value);
-SP_API sp_str_t sp_test_value_s64(sp_test_t* t, s64 value);
-SP_API sp_str_t sp_test_value_u64(sp_test_t* t, u64 value);
-SP_API sp_str_t sp_test_value_f32(sp_test_t* t, f32 value);
-SP_API sp_str_t sp_test_value_f64(sp_test_t* t, f64 value);
-SP_API sp_str_t sp_test_value_cstr(sp_test_t* t, const c8* value);
-SP_API sp_str_t sp_test_value_ptr(sp_test_t* t, void* value);
-SP_API sp_str_t sp_test_value_str(sp_test_t* t, sp_str_t value);
-SP_API sp_str_t sp_test_value_opaque(sp_test_t* t, ...);
+SP_TEST_API sp_str_t sp_test_value_bool(sp_test_t* t, bool value);
+SP_TEST_API sp_str_t sp_test_value_c8(sp_test_t* t, c8 value);
+SP_TEST_API sp_str_t sp_test_value_s8(sp_test_t* t, s8 value);
+SP_TEST_API sp_str_t sp_test_value_u8(sp_test_t* t, u8 value);
+SP_TEST_API sp_str_t sp_test_value_s16(sp_test_t* t, s16 value);
+SP_TEST_API sp_str_t sp_test_value_u16(sp_test_t* t, u16 value);
+SP_TEST_API sp_str_t sp_test_value_s32(sp_test_t* t, s32 value);
+SP_TEST_API sp_str_t sp_test_value_u32(sp_test_t* t, u32 value);
+SP_TEST_API sp_str_t sp_test_value_s64(sp_test_t* t, s64 value);
+SP_TEST_API sp_str_t sp_test_value_u64(sp_test_t* t, u64 value);
+SP_TEST_API sp_str_t sp_test_value_f32(sp_test_t* t, f32 value);
+SP_TEST_API sp_str_t sp_test_value_f64(sp_test_t* t, f64 value);
+SP_TEST_API sp_str_t sp_test_value_cstr(sp_test_t* t, const c8* value);
+SP_TEST_API sp_str_t sp_test_value_ptr(sp_test_t* t, void* value);
+SP_TEST_API sp_str_t sp_test_value_str(sp_test_t* t, sp_str_t value);
+SP_TEST_API sp_str_t sp_test_value_opaque(sp_test_t* t, ...);
 
 #if defined(SP_CPP)
 SP_END_EXTERN_C()
