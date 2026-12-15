@@ -15,6 +15,8 @@
   #define SP_MSVC_PATH_MAX 512
 #endif
 
+SP_BEGIN_EXTERN_C()
+
 #define SP_MSVC_VERSION_MAX 24
 
 typedef enum {
@@ -111,6 +113,8 @@ SP_API sp_msvc_vs_paths_t  sp_msvc_vs_render(sp_mem_t mem, const sp_msvc_vs_t* v
 
 SP_API sp_msvc_err_t sp_msvc_find(sp_msvc_t* out);
 SP_API sp_msvc_err_t sp_msvc_find_ex(sp_msvc_arch_t target, sp_msvc_t* out);
+
+SP_END_EXTERN_C()
 #endif // SP_MSVC_H
 
 #if defined(SP_IMPLEMENTATION) && !defined(SP_MSVC_IMPLEMENTATION)
@@ -120,6 +124,8 @@ SP_API sp_msvc_err_t sp_msvc_find_ex(sp_msvc_arch_t target, sp_msvc_t* out);
 #ifndef SP_MSVC_IMPL_H
 #if defined(SP_PRIVATE_HEADER) || defined(SP_MSVC_IMPLEMENTATION)
 #define SP_MSVC_IMPL_H
+
+SP_BEGIN_EXTERN_C()
 
 typedef struct {
   sp_msvc_path_t install_path;
@@ -133,11 +139,15 @@ SP_PRIVATE bool              sp_msvc_version_gt(sp_msvc_version_t a, sp_msvc_ver
 SP_PRIVATE bool              sp_msvc_parse_state(sp_io_reader_t* reader, sp_msvc_state_t* out);
 SP_PRIVATE sp_msvc_sdk_t     sp_msvc_sdk_new(sp_msvc_arch_t arch, sp_str_t root, sp_str_t version);
 SP_PRIVATE sp_msvc_vs_t      sp_msvc_vs_new(sp_msvc_arch_t host, sp_msvc_arch_t target, const sp_msvc_state_t* state, sp_str_t tools_version);
+
+SP_END_EXTERN_C()
 #endif
 #endif // SP_MSVC_IMPL_H
 
 #if defined(SP_MSVC_IMPLEMENTATION) && !defined(SP_MSVC_IMPLEMENTED)
 #define SP_MSVC_IMPLEMENTED
+
+SP_BEGIN_EXTERN_C()
 
 static sp_str_t sp_msvc_arch_to_str(sp_msvc_arch_t arch) {
   switch (arch) {
@@ -572,4 +582,5 @@ sp_msvc_err_t sp_msvc_find(sp_msvc_t* out) {
 }
 
 #endif // SP_WIN32
+SP_END_EXTERN_C()
 #endif // SP_MSVC_IMPLEMENTATION

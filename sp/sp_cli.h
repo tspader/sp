@@ -31,6 +31,8 @@
   #define SP_CLI_MAX_CHOICES 8
 #endif
 
+SP_BEGIN_EXTERN_C()
+
 typedef enum {
   SP_CLI_ARG_REQUIRED,
   SP_CLI_ARG_OPTIONAL,
@@ -222,6 +224,7 @@ SP_API void            sp_cli_write_completions(sp_io_writer_t* io, sp_cli_desc_
 SP_API sp_cli_result_t sp_cli_set_error(sp_cli_t* cli, sp_str_t error);
 SP_API sp_cli_result_t sp_cli_set_error_c(sp_cli_t* cli, const c8* error);
 
+SP_END_EXTERN_C()
 #endif // SP_CLI_H
 
 #if defined(SP_IMPLEMENTATION) && !defined(SP_CLI_IMPLEMENTATION)
@@ -230,6 +233,8 @@ SP_API sp_cli_result_t sp_cli_set_error_c(sp_cli_t* cli, const c8* error);
 
 #if defined(SP_CLI_IMPLEMENTATION) && !defined(SP_CLI_IMPLEMENTED)
 #define SP_CLI_IMPLEMENTED
+
+SP_BEGIN_EXTERN_C()
 
 SP_PRIVATE bool sp_cli_token_is_escape(sp_str_t tok) {
   return sp_str_equal(tok, sp_str_lit("--"));
@@ -1546,4 +1551,5 @@ s32 sp_cli_main(sp_cli_desc_t desc) {
   SP_UNREACHABLE_RETURN(1);
 }
 
+SP_END_EXTERN_C()
 #endif // SP_CLI_IMPLEMENTATION

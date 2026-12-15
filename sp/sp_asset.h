@@ -3,6 +3,8 @@
 
 #include "sp.h"
 
+SP_BEGIN_EXTERN_C()
+
 typedef enum {
   SP_ASSET_STATE_QUEUED,
   SP_ASSET_STATE_IMPORTED,
@@ -82,6 +84,8 @@ sp_asset_t*       sp_asset_registry_find(sp_asset_registry_t* r, sp_asset_kind_t
 void              sp_asset_registry_process_completions(sp_asset_registry_t* r);
 sp_asset_importer_t* sp_asset_registry_find_importer(sp_asset_registry_t* r, sp_asset_kind_t kind);
 s32               sp_asset_registry_thread_fn(void* user_data);
+
+SP_END_EXTERN_C()
 #endif
 
 
@@ -92,6 +96,8 @@ s32               sp_asset_registry_thread_fn(void* user_data);
 #endif
 
 #if defined(SP_ASSET_IMPLEMENTATION)
+SP_BEGIN_EXTERN_C()
+
 void* sp_asset_registry_on_alloc(void* ud, sp_mem_alloc_mode_t mode, u64 size, void* old, u64 old_size) {
   sp_asset_registry_t* r = (sp_asset_registry_t*)ud;
   sp_mutex_lock(&r->alloc_mutex);
@@ -274,4 +280,5 @@ s32 sp_asset_registry_thread_fn(void* user_data) {
   return 0;
 }
 
+SP_END_EXTERN_C()
 #endif // SP_IMPLEMENTATION

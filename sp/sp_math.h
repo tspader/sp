@@ -3,6 +3,8 @@
 
 #include "sp.h"
 
+SP_BEGIN_EXTERN_C()
+
 // ███╗   ███╗ █████╗ ████████╗██╗  ██╗
 // ████╗ ████║██╔══██╗╚══██╔══╝██║  ██║
 // ██╔████╔██║███████║   ██║   ███████║
@@ -271,6 +273,8 @@ SP_API f32          sp_interp_ease_inout(sp_interp_t* interp);
 SP_API f32          sp_interp_ease_inout_bounce(sp_interp_t* interp);
 SP_API f32          sp_interp_exponential(sp_interp_t* interp);
 SP_API f32          sp_interp_parabolic(sp_interp_t* interp);
+
+SP_END_EXTERN_C()
 #endif // SP_MATH_H
 
 #if defined(SP_IMPLEMENTATION) && !defined(SP_MATH_IMPLEMENTATION)
@@ -278,6 +282,8 @@ SP_API f32          sp_interp_parabolic(sp_interp_t* interp);
 #endif
 
 #ifdef SP_MATH_IMPLEMENTATION
+SP_BEGIN_EXTERN_C()
+
 f32 sp_sys_sqrtf(f32 x) {
   if (x < 0) return 0;
   if (x == 0) return 0;
@@ -682,4 +688,5 @@ f32 sp_interp_parabolic(sp_interp_t* interp) {
   return interp->start + interp->delta * eased;
 }
 
+SP_END_EXTERN_C()
 #endif // SP_MATH_IMPLEMENTATION
