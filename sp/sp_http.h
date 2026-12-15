@@ -7,6 +7,8 @@
   #define SP_HTTP_SOCKETS
 #endif
 
+SP_BEGIN_EXTERN_C()
+
 typedef enum {
   SP_HTTP_OK = 0,
   SP_HTTP_ERR_NO_STORE,
@@ -239,6 +241,7 @@ SP_API sp_http_error_t      sp_http_response_write(sp_io_writer_t* writer, s32 s
 SP_API sp_http_resolver_t   sp_http_resolver_default(void);
 SP_API sp_http_error_t      sp_http_fetch(sp_mem_t mem, sp_http_request_t request, sp_http_response_t* response);
 
+SP_END_EXTERN_C()
 #endif
 
 #if defined SP_IMPLEMENTATION && !defined(SP_HTTP_IMPLEMENTATION)
@@ -248,6 +251,8 @@ SP_API sp_http_error_t      sp_http_fetch(sp_mem_t mem, sp_http_request_t reques
 #if !defined(SP_HTTP_IMPL_H)
 #if defined(SP_HTTP_EVERYTHING_PUBLIC) || defined(SP_HTTP_IMPLEMENTATION)
 #define SP_HTTP_IMPL_H
+
+SP_BEGIN_EXTERN_C()
 
 typedef struct {
   sp_http_url_t           url;
@@ -326,12 +331,15 @@ SP_PRIVATE sp_err_t        sp_tls_mbedtls_read(sp_io_reader_t* reader, void* ptr
 SP_PRIVATE sp_err_t        sp_tls_mbedtls_write(sp_io_writer_t* writer, const void* ptr, u64 size, u64* bytes_written);
 #endif
 
+SP_END_EXTERN_C()
 #endif // SP_HTTP_EVERYTHING_PUBLIC or SP_HTTP_IMPLEMENTATION
 #endif // SP_HTTP_IMPL_H
 
 #ifndef SP_HTTP_C
 #if defined(SP_HTTP_IMPLEMENTATION)
 #define SP_HTTP_C
+
+SP_BEGIN_EXTERN_C()
 
 SP_PRIVATE bool sp_http_ci_equal(sp_str_t a, sp_str_t b) {
   if (a.len != b.len) return false;
@@ -1950,5 +1958,6 @@ void sp_tls_mbedtls_init(sp_tls_mbedtls_t* tls, const sp_tls_trust_t* trust) {
 
 #endif // SP_TLS_WITH_MBEDTLS
 
+SP_END_EXTERN_C()
 #endif // SP_HTTP_IMPLEMENTATION
 #endif // SP_HTTP_C

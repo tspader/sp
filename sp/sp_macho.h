@@ -5,6 +5,8 @@
 
 #if defined(SP_MACHO)
 
+SP_BEGIN_EXTERN_C()
+
 #define SP_MACHO_ARENA_BLOCK_SIZE 4096
 
 typedef enum {
@@ -43,6 +45,7 @@ u32 sp_macho_add_symbol(sp_macho_t* m, sp_str_t name, u32 sect, u64 offset, sp_m
 sp_err_t sp_macho_write(sp_macho_t* m, sp_io_writer_t* out);
 sp_err_t sp_macho_write_to_file(sp_macho_t* m, sp_str_t path);
 
+SP_END_EXTERN_C()
 #endif
 
 #if defined(SP_IMPLEMENTATION) && defined(SP_MACHO)
@@ -50,6 +53,8 @@ sp_err_t sp_macho_write_to_file(sp_macho_t* m, sp_str_t path);
 #include <mach-o/loader.h>
 #include <mach-o/nlist.h>
 #include <mach/machine.h>
+
+SP_BEGIN_EXTERN_C()
 
 sp_macho_t* sp_macho_new(sp_mem_t mem) {
   sp_mem_arena_t* arena = sp_mem_arena_new(mem);
@@ -366,6 +371,7 @@ sp_err_t sp_macho_write_to_file(sp_macho_t* m, sp_str_t path) {
   return err;
 }
 
+SP_END_EXTERN_C()
 #endif
 
 #endif

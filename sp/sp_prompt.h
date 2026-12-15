@@ -331,6 +331,8 @@
 
 #include "sp.h"
 
+SP_BEGIN_EXTERN_C()
+
 #define SP_PROMPT_OK 0
 #define SP_PROMPT_ERROR 1
 
@@ -775,12 +777,16 @@ void             sp_prompt_ctx_init(sp_prompt_ctx_t* ctx, sp_mem_t mem, u32 cols
 void             sp_prompt_prime_events(sp_prompt_ctx_t* ctx, sp_prompt_event_t events[SP_PROMPT_PRIMED_EVENT_CAP]);
 bool             sp_prompt_run(sp_prompt_ctx_t* ctx, sp_prompt_widget_t widget);
 sp_app_config_t  sp_prompt_app(sp_prompt_ctx_t* ctx, sp_prompt_widget_t widget);
+
+SP_END_EXTERN_C()
 #endif
 
 
 #if !defined(SP_PROMPT_IMPL_H)
 #if defined(SP_PROMPT_PRIVATE_HEADER) || defined(SP_PROMPT_IMPLEMENTATION)
 #define SP_PROMPT_IMPL_H
+
+SP_BEGIN_EXTERN_C()
 
 typedef struct {
   u32 cursor;
@@ -918,12 +924,15 @@ SP_PRIVATE void sp_prompt_dispatch_event(sp_prompt_ctx_t* ctx, sp_prompt_widget_
 SP_PRIVATE void sp_prompt_flush_log(sp_prompt_ctx_t* ctx);
 SP_PRIVATE sp_prompt_config_t sp_prompt_config_resolve(sp_prompt_config_t config);
 
+SP_END_EXTERN_C()
 #endif
 #endif
 
 #ifndef SP_PROMPT_C
 #if defined(SP_PROMPT_IMPLEMENTATION)
 #define SP_PROMPT_C
+
+SP_BEGIN_EXTERN_C()
 
 static void sp_prompt_emit_bytes(sp_prompt_ctx_t* ctx, const void* ptr, u64 size) {
   SP_ASSERT(ctx->tty.io);
@@ -3485,5 +3494,7 @@ sp_prompt_widget_t sp_prompt_knight_rider_widget(sp_prompt_ctx_t* ctx, sp_prompt
 void sp_prompt_knight_rider(sp_prompt_ctx_t* ctx, sp_prompt_knight_rider_t config) {
   sp_prompt_run(ctx, sp_prompt_knight_rider_widget(ctx, config));
 }
+
+SP_END_EXTERN_C()
 #endif
 #endif

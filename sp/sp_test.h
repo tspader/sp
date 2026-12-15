@@ -12,6 +12,8 @@
   #define SP_TEST_RUNS_GRACE_S 3600
 #endif
 
+SP_BEGIN_EXTERN_C()
+
 typedef struct sp_test_t sp_test_t;
 
 SP_TYPEDEF_FN(sp_err_t, sp_test_fn_t, sp_test_t* t);
@@ -479,6 +481,7 @@ SP_API sp_str_t sp_test_value_str(sp_test_t* t, sp_str_t value);
 SP_API sp_str_t sp_test_value_opaque(sp_test_t* t, ...);
 
 #if defined(SP_CPP)
+SP_END_EXTERN_C()
   SP_INLINE sp_str_t sp_test_value(sp_test_t* t, bool value) { return sp_test_value_bool(t, value); }
   SP_INLINE sp_str_t sp_test_value(sp_test_t* t, c8 value) { return sp_test_value_c8(t, value); }
   SP_INLINE sp_str_t sp_test_value(sp_test_t* t, s8 value) { return sp_test_value_s8(t, value); }
@@ -496,6 +499,7 @@ SP_API sp_str_t sp_test_value_opaque(sp_test_t* t, ...);
   SP_INLINE sp_str_t sp_test_value(sp_test_t* t, void* value) { return sp_test_value_ptr(t, value); }
   SP_INLINE sp_str_t sp_test_value(sp_test_t* t, sp_str_t value) { return sp_test_value_str(t, value); }
   template <typename T> SP_INLINE sp_str_t sp_test_value(sp_test_t* t, const T& value) { SP_UNUSED(value); return sp_test_value_opaque(t); }
+SP_BEGIN_EXTERN_C()
 #elif SP_HAS_GENERIC
   #define sp_test_value(T, V) _Generic((V), \
     c8:          sp_test_value_c8,          \
@@ -689,6 +693,7 @@ SP_API sp_str_t sp_test_value_opaque(sp_test_t* t, ...);
 
 #define sp_expect_golden(T, PATH, ACTUAL) sp_test_golden(T, PATH, ACTUAL, sp_cstr_as_str(__FILE__), (u32)__LINE__)
 
+SP_END_EXTERN_C()
 #endif
 
 ////////////////////
@@ -702,6 +707,8 @@ SP_API sp_str_t sp_test_value_opaque(sp_test_t* t, ...);
 #define SP_TEST_H_IMPL
 
 #include "sp_cli.h"
+
+SP_BEGIN_EXTERN_C()
 
 typedef struct sp_test_runner_t sp_test_runner_t;
 
@@ -2342,4 +2349,5 @@ s32 sp_test_main(s32 argc, const c8** argv, const sp_test_entry_t* entries) {
   return failed ? 1 : 0;
 }
 
+SP_END_EXTERN_C()
 #endif

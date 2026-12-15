@@ -3,6 +3,8 @@
 
 #include "sp.h"
 
+SP_BEGIN_EXTERN_C()
+
 typedef enum {
   SP_GLOB_TOK_NONE,
   SP_GLOB_TOK_LITERAL,                // a
@@ -123,6 +125,8 @@ SP_IMP sp_glob_candidate_t sp_glob_candidate_new(sp_str_t path);
 SP_IMP void                sp_glob_set_ht_add(sp_mem_t mem, sp_glob_set_index_table_t* ht, sp_str_t key, u32 idx);
 SP_IMP void                sp_glob_set_ht_collect(sp_glob_set_index_table_t ht, sp_str_t key, sp_da(u32)* out);
 SP_IMP bool                sp_glob_set_suffix_match(sp_glob_set_suffix_entry_t* e, sp_str_t path);
+
+SP_END_EXTERN_C()
 #endif // SP_GLOB_H
 
 #if defined(SP_IMPLEMENTATION) && !defined(SP_GLOB_IMPLEMENTATION)
@@ -130,6 +134,8 @@ SP_IMP bool                sp_glob_set_suffix_match(sp_glob_set_suffix_entry_t* 
 #endif
 
 #ifdef SP_GLOB_IMPLEMENTATION
+SP_BEGIN_EXTERN_C()
+
 #define sp_glob_try(expr) \
   do { \
     sp_glob_err_t _sp_glob_result = (expr); \
@@ -801,4 +807,5 @@ bool sp_glob_set_match(sp_glob_set_t* set, sp_str_t path) {
   return false;
 }
 
+SP_END_EXTERN_C()
 #endif // SP_GLOB_IMPLEMENTATION
