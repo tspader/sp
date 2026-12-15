@@ -77,14 +77,60 @@ system_deps = [
 [[lib]]
 name = "sp"
 kinds = ["shared"]
-source = [{ path = "test/tools/linkage/lib-impl.c", when = { os = { not = "wasi" }, abi = { not = "none" } } }]
+source = [
+  { path = "test/tools/linkage/lib-impl.c", when = { os = { not = "wasi" }, abi = { not = "none" } } },
+  { path = "test/tools/linkage/lib-glob.c", when = { os = { not = "wasi" }, abi = { not = "none" } } },
+]
 define = ["SP_SHARED_LIB"]
+flags = [{ value = "-fvisibility=hidden", when = { driver = { not = "msvc" } } }]
+
+[[lib]]
+name = "sp-static"
+source = [
+  { path = "test/tools/linkage/lib-impl.c", when = { os = { not = "wasi" }, abi = { not = "none" } } },
+  { path = "test/tools/linkage/lib-glob.c", when = { os = { not = "wasi" }, abi = { not = "none" } } },
+]
+
+[[lib]]
+name = "sp-cpp"
+kinds = ["shared"]
+source = [
+  { path = "test/tools/linkage/lib-impl.cpp", when = { os = { not = "wasi" }, abi = { not = "none" }, driver = { not = "msvc" } } },
+  { path = "test/tools/linkage/lib-glob.cpp", when = { os = { not = "wasi" }, abi = { not = "none" }, driver = { not = "msvc" } } },
+]
+define = ["SP_SHARED_LIB"]
+flags = [{ value = "-fvisibility=hidden", when = { driver = { not = "msvc" } } }]
+cxx = { standard = "c++11" }
 
 [[test]]
 name = "linkage"
 source = [{ path = "test/tools/linkage/main-decl.c", when = { os = { not = "wasi" }, abi = { not = "none" } } }]
 define = ["SP_SHARED_LIB"]
 deps = ["sp"]
+
+[[test]]
+name = "linkage-static"
+source = [{ path = "test/tools/linkage/main-decl.c", when = { os = { not = "wasi" }, abi = { not = "none" } } }]
+deps = ["sp-static"]
+
+[[test]]
+name = "linkage-cpp"
+source = [{ path = "test/tools/linkage/main-decl.cpp", when = { os = { not = "wasi" }, abi = { not = "none" }, driver = { not = "msvc" } } }]
+define = ["SP_SHARED_LIB"]
+deps = ["sp"]
+cxx = { standard = "c++11" }
+
+[[test]]
+name = "linkage-static-cpp"
+source = [{ path = "test/tools/linkage/main-decl.cpp", when = { os = { not = "wasi" }, abi = { not = "none" }, driver = { not = "msvc" } } }]
+deps = ["sp-static"]
+cxx = { standard = "c++11" }
+
+[[test]]
+name = "linkage-cpp-lib"
+source = [{ path = "test/tools/linkage/main-decl.c", when = { os = { not = "wasi" }, abi = { not = "none" }, driver = { not = "msvc" } } }]
+define = ["SP_SHARED_LIB"]
+deps = ["sp-cpp"]
 
 [deps.test]
 mbedtls = { path = "tools/spn/mbedtls", when = { os = { not = "wasi" }, abi = { not = "none" } } }
