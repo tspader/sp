@@ -152,7 +152,9 @@ SP_END_EXTERN_C()
 #endif
 #endif // SP_GLOB_IMPL_H
 
-#ifdef SP_GLOB_IMPLEMENTATION
+#if defined(SP_GLOB_IMPLEMENTATION) && !defined(SP_GLOB_IMPLEMENTED)
+#define SP_GLOB_IMPLEMENTED
+
 SP_BEGIN_EXTERN_C()
 
 #define sp_glob_try(expr) \
