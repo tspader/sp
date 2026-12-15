@@ -27,6 +27,7 @@
 
     SP_API
     SP_EXPORT
+    SP_GLOBAL
     SP_IMPORT
     SP_PRIVATE
     SP_SHARED_LIB
@@ -261,7 +262,7 @@
   #if defined(SP_WIN32)
     #define SP_IMPORT __declspec(dllimport)
   #else
-    #define SP_IMPORT extern
+    #define SP_IMPORT
   #endif
 #endif
 
@@ -283,6 +284,18 @@
     #endif
   #else
     #define SP_API extern
+  #endif
+#endif
+
+#if !defined(SP_GLOBAL)
+  #if defined(SP_SHARED_LIB)
+    #if defined (SP_IMPLEMENTATION)
+      #define SP_GLOBAL extern SP_EXPORT
+    #else
+      #define SP_GLOBAL extern SP_IMPORT
+    #endif
+  #else
+    #define SP_GLOBAL extern
   #endif
 #endif
 
@@ -1807,7 +1820,7 @@ SP_API sp_err_t    sp_sys_dir_it_read_p(sp_sys_dir_it_t* it, sp_mem_buffer_t* bu
 SP_API sp_err_t    sp_sys_dir_it_parse_p(sp_sys_dir_it_t* it, sp_mem_buffer_t* buf, u64* cursor, sp_sys_dir_entry_t* out);
 SP_API sp_err_t    sp_sys_dir_it_close_p(sp_sys_dir_it_t* it);
 
-SP_API const sp_sys_vtable_t  sp_sys_vtable_platform;
+SP_GLOBAL const sp_sys_vtable_t sp_sys_vtable_platform;
 SP_API const sp_sys_vtable_t* sp_sys_set_vtable(const sp_sys_vtable_t* vt);
 
 //  ██████   ██████   █████████   █████ ██████   █████
@@ -4834,7 +4847,7 @@ typedef struct {
 #endif
 } sp_rt_t;
 
-SP_API sp_rt_t sp_rt;
+SP_GLOBAL sp_rt_t sp_rt;
 
 SP_API sp_err_t       sp_io_copy(sp_io_writer_t* dst, sp_io_reader_t* src, u64* bytes_copied);
 SP_API sp_err_t       sp_io_copy_b(sp_io_writer_t* dst, sp_io_reader_t* src, u8* buffer, u64 n, u64* bytes_copied);
