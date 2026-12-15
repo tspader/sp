@@ -2952,9 +2952,9 @@ SP_API bool            sp_cstr_equal(const c8* a, const c8* b);
 SP_API u32             sp_cstr_len(const c8* str);
 SP_API u32             sp_cstr_len_n(const c8* str, u32 n);
 SP_API sp_str_t        sp_cstr_as_str(const c8* str);
-sp_str_it_t            sp_str_it(sp_str_t str);
-bool                   sp_str_it_valid(sp_str_it_t* it);
-void                   sp_str_it_next(sp_str_it_t* it);
+SP_API sp_str_it_t     sp_str_it(sp_str_t str);
+SP_API bool            sp_str_it_valid(sp_str_it_t* it);
+SP_API void            sp_str_it_next(sp_str_it_t* it);
 SP_API u32             sp_utf8_decode(const c8* ptr);
 SP_API u8              sp_utf8_encode(u32 codepoint, c8* out);
 SP_API u8              sp_utf8_num_bytes_from_codepoint(u32 codepoint);
@@ -4559,7 +4559,7 @@ typedef struct sp_tls_block {
   void* data;
 } sp_tls_block_t;
 
-extern sp_tls_block_t sp_tls_block;
+SP_GLOBAL sp_tls_block_t sp_tls_block;
 
 SP_TYPEDEF_FN(void, sp_tls_once_fn_t);
 SP_TYPEDEF_FN(void, sp_tls_deinit_fn_t, void*);
@@ -4683,8 +4683,8 @@ SP_API sp_nt_status_t sp_sys_nt_path(sp_str_t utf8, sp_sys_nt_path_t* out);
 #define SP_SYS_SUPPORT_COPY_FILE_RANGE 0
 #define SP_SYS_SUPPORT_SENDFILE 1
 
-sp_tls_rt_t*   sp_tls_rt_get();
-void           sp_sys_tls_init(sp_tls_rt_t* tls);
+SP_API sp_tls_rt_t*   sp_tls_rt_get();
+SP_API void           sp_sys_tls_init(sp_tls_rt_t* tls);
 
 
 /*
