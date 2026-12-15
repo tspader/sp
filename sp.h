@@ -2085,7 +2085,6 @@ SP_API void*                 sp_mem_arena_realloc(sp_mem_arena_t* arena, void* p
 SP_API void*                 sp_mem_arena_realloc_uninitialized(sp_mem_arena_t* arena, void* ptr, u64 old_size, u64 size);
 SP_API void                  sp_mem_arena_free(sp_mem_arena_t* arena, void* ptr, u64 size);
 SP_API sp_mem_arena_t*       sp_mem_get_scratch_arena();
-SP_API sp_mem_arena_t*       sp_mem_get_scratch_arena_for(sp_mem_t mem);
 SP_API sp_mem_arena_marker_t sp_mem_begin_scratch();
 SP_API sp_mem_arena_marker_t sp_mem_begin_scratch_for(sp_mem_t mem);
 SP_API void                  sp_mem_end_scratch(sp_mem_arena_marker_t marker);
@@ -5255,10 +5254,17 @@ SP_IMP sp_hash_t sp_hash_str(sp_str_t str);
 SP_IMP sp_mem_arena_block_t* sp_mem_arena_block_new(sp_mem_arena_t* arena, u64 block_size);
 SP_IMP u64 sp_mem_arena_block_align(sp_mem_arena_block_t* block, u8 alignment);
 SP_IMP sp_mem_arena_block_t* sp_mem_arena_get_block(sp_mem_arena_t* arena, u64 size);
+SP_IMP u8* sp_mem_arena_block_buffer(sp_mem_arena_block_t* block);
+SP_IMP bool sp_mem_arena_block_fits(sp_mem_arena_block_t* block, u64 offset, u64 size);
+SP_IMP void* sp_mem_arena_alloc_size(sp_mem_arena_t* arena, u64 size);
+SP_IMP void* sp_mem_arena_alloc_size_uninitialized(sp_mem_arena_t* arena, u64 size);
+SP_IMP bool sp_mem_arena_is_top(sp_mem_arena_t* arena, void* ptr, u64 size);
 SP_IMP u32 sp_mem_heap_bucket_of(u64 size);
 SP_IMP u64 sp_mem_heap_bucket_size(u32 bucket);
 SP_IMP void sp_mem_heap_track_reserve(sp_mem_heap_t* heap, u64 bytes);
 SP_IMP void sp_mem_heap_span_release(sp_mem_heap_t* heap, sp_mem_heap_span_t* span);
+SP_IMP void* sp_mem_heap_alloc_chunk(sp_mem_heap_t* heap, u32 bucket);
+SP_IMP void* sp_mem_heap_alloc_large(sp_mem_heap_t* heap, u64 size);
 
 // @string
 SP_IMP bool sp_utf8_is_cont(u8 b);
@@ -5285,11 +5291,14 @@ SP_PRIVATE void  sp_tls_once(sp_tls_once_t* once, sp_tls_once_fn_t);
 SP_IMP sp_err_t sp_io_file_reader_read(sp_io_reader_t* reader, void* ptr, u64 size, u64* bytes_read);
 SP_IMP sp_err_t sp_io_file_reader_discard(sp_io_reader_t* reader, u64 n, u64* discarded);
 SP_IMP sp_err_t sp_io_file_reader_seek_cb(sp_io_reader_t* reader, s64 offset, sp_sys_seek_t whence, s64* position);
+SP_IMP sp_err_t sp_io_file_reader_as_file(sp_io_reader_t* r, sp_sys_fd_t* fd, u64** pos);
 SP_IMP sp_err_t sp_io_stream_reader_read(sp_io_reader_t* reader, void* ptr, u64 size, u64* bytes_read);
 SP_IMP sp_err_t sp_io_stream_reader_as_file(sp_io_reader_t* r, sp_sys_fd_t* fd, u64** pos);
 SP_IMP sp_err_t sp_io_eof_read(sp_io_reader_t* r, void* ptr, u64 size, u64* bytes_read);
 SP_IMP sp_err_t sp_io_file_writer_write(sp_io_writer_t* writer, const void* ptr, u64 size, u64* bytes_written);
+SP_IMP sp_err_t sp_io_file_writer_transfer(sp_io_writer_t* writer, sp_sys_fd_t fd, u64* pos, u64 count, u64* bytes_moved);
 SP_IMP sp_err_t sp_io_stream_writer_write(sp_io_writer_t* writer, const void* ptr, u64 size, u64* bytes_written);
+SP_IMP sp_err_t sp_io_stream_writer_transfer(sp_io_writer_t* writer, sp_sys_fd_t fd, u64* pos, u64 count, u64* bytes_moved);
 SP_IMP sp_err_t sp_io_mem_writer_write(sp_io_writer_t* writer, const void* ptr, u64 size, u64* bytes_written);
 SP_IMP sp_err_t sp_io_dyn_mem_writer_write(sp_io_writer_t* writer, const void* ptr, u64 size, u64* bytes_written);
 
@@ -5636,22 +5645,24 @@ typedef struct {
 // Mostly ripped from musl, with a few convenience macros of our own
 #define __scc(X) ((s64) (X))
 
-s64 __sp_syscall_ret_r(u64);
-sp_err_t __sp_syscall_ret_e(u64);
+SP_IMP s64 __sp_syscall_ret_r(u64);
+SP_IMP sp_err_t __sp_syscall_ret_e(u64);
 s64 __sp_syscall_cp(s64, s64, s64, s64, s64, s64, s64);
-s64 sp_syscall0(s64 n);
-s64 sp_syscall1(s64 n, s64 a1);
-s64 sp_syscall2(s64 n, s64 a1, s64 a2);
-s64 sp_syscall3(s64 n, s64 a1, s64 a2, s64 a3);
-s64 sp_syscall4(s64 n, s64 a1, s64 a2, s64 a3, s64 a4);
-s64 sp_syscall5(s64 n, s64 a1, s64 a2, s64 a3, s64 a4, s64 a5);
-s64 sp_syscall6(s64 n, s64 a1, s64 a2, s64 a3, s64 a4, s64 a5, s64 a6);
-s64 sp_syscall_retry1(s64 n, s64 a1);
-s64 sp_syscall_retry2(s64 n, s64 a1, s64 a2);
-s64 sp_syscall_retry3(s64 n, s64 a1, s64 a2, s64 a3);
-s64 sp_syscall_retry4(s64 n, s64 a1, s64 a2, s64 a3, s64 a4);
-s64 sp_syscall_retry5(s64 n, s64 a1, s64 a2, s64 a3, s64 a4, s64 a5);
-s64 sp_syscall_retry6(s64 n, s64 a1, s64 a2, s64 a3, s64 a4, s64 a5, s64 a6);
+SP_IMP s64 sp_syscall0(s64 n);
+SP_IMP s64 sp_syscall1(s64 n, s64 a1);
+SP_IMP s64 sp_syscall2(s64 n, s64 a1, s64 a2);
+SP_IMP s64 sp_syscall3(s64 n, s64 a1, s64 a2, s64 a3);
+SP_IMP s64 sp_syscall4(s64 n, s64 a1, s64 a2, s64 a3, s64 a4);
+SP_IMP s64 sp_syscall5(s64 n, s64 a1, s64 a2, s64 a3, s64 a4, s64 a5);
+SP_IMP s64 sp_syscall6(s64 n, s64 a1, s64 a2, s64 a3, s64 a4, s64 a5, s64 a6);
+SP_IMP s64 sp_syscall_retry1(s64 n, s64 a1);
+SP_IMP s64 sp_syscall_retry2(s64 n, s64 a1, s64 a2);
+SP_IMP s64 sp_syscall_retry3(s64 n, s64 a1, s64 a2, s64 a3);
+SP_IMP s64 sp_syscall_retry4(s64 n, s64 a1, s64 a2, s64 a3, s64 a4);
+SP_IMP s64 sp_syscall_retry5(s64 n, s64 a1, s64 a2, s64 a3, s64 a4, s64 a5);
+SP_IMP s64 sp_syscall_retry6(s64 n, s64 a1, s64 a2, s64 a3, s64 a4, s64 a5, s64 a6);
+SP_API bool sp_sys_is_err(s64 rc);
+SP_API bool sp_sys_match(s64 rc, s32 err);
 
 #define __sp_syscall1(n,a) sp_syscall1(n,__scc(a))
 #define __sp_syscall2(n,a,b) sp_syscall2(n,__scc(a),__scc(b))
@@ -5878,9 +5889,11 @@ SP_IMP sp_nt_status_t sp_sys_nt_close(sp_sys_fd_t fd);
 extern s32 __ulock_wait2(u32 operation, void* addr, u64 value, u64 timeout_ns, u64 value2);
 extern s32 __ulock_wake(u32 operation, void* addr, u64 wake_value);
 #endif
-#if defined(SP_FREESTANDING)
+#if defined(SP_FREESTANDING) || defined(SP_WASM)
 SP_IMP void* sp_sys_get_tp(void);
 SP_IMP s32   sp_sys_set_tp(void* tp);
+#endif
+#if defined(SP_FREESTANDING)
 SP_IMP void  sp_linux_env_it_set_current(sp_os_env_it_t* it);
 #endif
 
@@ -15931,7 +15944,7 @@ void sp_ps_config_add_arg(sp_mem_t mem, sp_ps_config_t* config, sp_str_t arg) {
   }
 }
 
-bool sp_ps_configure_io_in(sp_ps_io_in_config_t* io, sp_ps_stdio_config_entry_t* p) {
+SP_PRIVATE bool sp_ps_configure_io_in(sp_ps_io_in_config_t* io, sp_ps_stdio_config_entry_t* p) {
   switch (io->mode) {
     case SP_PS_IO_MODE_NULL: {
       return posix_spawn_file_actions_addopen(p->fa, p->file_number, "/dev/null", p->flag, p->mode) == 0;
@@ -15961,7 +15974,7 @@ bool sp_ps_configure_io_in(sp_ps_io_in_config_t* io, sp_ps_stdio_config_entry_t*
   SP_UNREACHABLE_RETURN(false);
 }
 
-bool sp_ps_configure_io_out(sp_ps_io_out_config_t* io, sp_ps_stdio_config_entry_t* p) {
+SP_PRIVATE bool sp_ps_configure_io_out(sp_ps_io_out_config_t* io, sp_ps_stdio_config_entry_t* p) {
   switch (io->mode) {
     case SP_PS_IO_MODE_NULL: {
       return posix_spawn_file_actions_addopen(p->fa, p->file_number, "/dev/null", p->flag, p->mode) == 0;
@@ -15992,7 +16005,7 @@ bool sp_ps_configure_io_out(sp_ps_io_out_config_t* io, sp_ps_stdio_config_entry_
   SP_UNREACHABLE_RETURN(false);
 }
 
-c8** sp_env_to_posix_envp(sp_mem_t mem, sp_env_t* env) {
+SP_PRIVATE c8** sp_env_to_posix_envp(sp_mem_t mem, sp_env_t* env) {
   sp_da(c8*) envp = sp_da_new(mem, c8*);
 
   sp_str_ht_for(env->vars, it) {
@@ -16438,11 +16451,11 @@ struct sp_ps_os {
   sp_win32_overlapped_t err;
 };
 
-bool sp_ps_is_fd_valid(sp_sys_fd_t fd) {
+SP_PRIVATE bool sp_ps_is_fd_valid(sp_sys_fd_t fd) {
   return fd != SP_SYS_INVALID_FD && fd != 0;
 }
 
-sp_io_close_mode_t sp_ps_io_close_mode(sp_ps_io_mode_t mode) {
+SP_PRIVATE sp_io_close_mode_t sp_ps_io_close_mode(sp_ps_io_mode_t mode) {
   switch (mode) {
     case SP_PS_IO_MODE_CREATE: {
       return SP_IO_CLOSE_MODE_AUTO;
@@ -16568,7 +16581,7 @@ typedef struct {
 
 #define SP_WIN32_INHERITABLE true
 
-sp_err_t sp_ps_win32_configure_io_in(sp_ps_io_in_config_t* io, sp_ps_win32_stdio_entry_t* entry) {
+SP_PRIVATE sp_err_t sp_ps_win32_configure_io_in(sp_ps_io_in_config_t* io, sp_ps_win32_stdio_entry_t* entry) {
   entry->child = SP_NULLPTR;
   entry->parent_fd = SP_SYS_INVALID_FD;
   entry->event = SP_NULLPTR;
@@ -16609,7 +16622,7 @@ sp_err_t sp_ps_win32_configure_io_in(sp_ps_io_in_config_t* io, sp_ps_win32_stdio
   SP_UNREACHABLE_RETURN(SP_ERR);
 }
 
-sp_err_t sp_ps_win32_configure_io_out(sp_ps_io_out_config_t* io, sp_win32_dword_t std_handle, sp_win32_dword_t null_access, sp_ps_win32_stdio_entry_t* entry) {
+SP_PRIVATE sp_err_t sp_ps_win32_configure_io_out(sp_ps_io_out_config_t* io, sp_win32_dword_t std_handle, sp_win32_dword_t null_access, sp_ps_win32_stdio_entry_t* entry) {
   entry->child = SP_NULLPTR;
   entry->parent_fd = SP_SYS_INVALID_FD;
   entry->event = SP_NULLPTR;
@@ -16667,7 +16680,7 @@ sp_err_t sp_ps_win32_configure_io_out(sp_ps_io_out_config_t* io, sp_win32_dword_
   SP_UNREACHABLE_RETURN(SP_OK);
 }
 
-void sp_ps_win32_close_child_handles(sp_ps_win32_stdio_t* io) {
+SP_PRIVATE void sp_ps_win32_close_child_handles(sp_ps_win32_stdio_t* io) {
   sp_win32_handle_t handles[3] = { io->in.child, io->out.child, io->err.child };
   sp_for(i, 3) {
     if (!handles[i]) {
@@ -16688,7 +16701,7 @@ void sp_ps_win32_close_child_handles(sp_ps_win32_stdio_t* io) {
   }
 }
 
-void sp_ps_win32_close_parent(sp_ps_win32_stdio_t* io) {
+SP_PRIVATE void sp_ps_win32_close_parent(sp_ps_win32_stdio_t* io) {
   sp_sys_fd_t fds[3] = { io->in.parent_fd, io->out.parent_fd, io->err.parent_fd };
   sp_for(i, 3) {
     if (fds[i] != SP_SYS_INVALID_FD) {
